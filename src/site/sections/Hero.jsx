@@ -58,12 +58,10 @@ const Hero = () => {
             </span>
           </motion.a>
 
-          <h1 className="display text-[clamp(3.4rem,9vw,10rem)] text-chalk">
-            <SplitText text="Robots that" animateOnMount delay={0.3} stagger={0.07} />
-            <br />
-            <SplitText text="think and act" animateOnMount delay={0.45} stagger={0.07} />{' '}
+          <h1 className="display text-[clamp(2.65rem,9vw,10rem)] text-chalk sm:whitespace-nowrap">
+            <SplitText text="Perceive. Think." animateOnMount delay={0.3} stagger={0.07} />{' '}
             <span className="relative inline-block">
-              <SplitText text="on their own." animateOnMount delay={0.6} stagger={0.07} />
+              <SplitText text="Act." animateOnMount delay={0.45} stagger={0.07} />
               <svg
                 viewBox="0 0 300 20"
                 preserveAspectRatio="none"
@@ -90,10 +88,15 @@ const Hero = () => {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5, duration: 0.6, ease: easeOut }}
           >
-            <p className="max-w-xl text-base leading-relaxed text-chalk/85 sm:text-lg">
-              ERA (Équipe de Robotique Autonome) is IIT Kanpur&rsquo;s student team building fully autonomous
-              robots, from DJI RoboMaster and the RoboCup Middle Size League to robot learning for manipulation.
-            </p>
+            <div className="max-w-2xl">
+              <p className="font-sans text-xl font-semibold leading-snug tracking-[-0.01em] text-chalk sm:text-2xl">
+                India&rsquo;s <span className="text-flare">first RoboCup Middle Size League</span> team.
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-chalk/75 sm:text-base">
+                ERA (Équipe de Robotique Autonome) is IIT Kanpur&rsquo;s student team building autonomous robots,
+                from DJI RoboMaster to robot learning for manipulation.
+              </p>
+            </div>
             <div className="flex shrink-0 flex-wrap gap-2">
               <Link to="/projects" className="btn-volt">
                 Meet the robots <Arrow />

@@ -1,9 +1,8 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
 import dribbler from '../../assets/projects/Dribblerem.webp';
-import { research, sponsorData } from '../../constants';
 import { links } from '../data/links';
-import { Arrow, Counter, PitchLines, Reveal, ScrollText, SectionHeading } from '../components/motion';
+import { Arrow, PitchLines, Reveal, SectionHeading } from '../components/motion';
 
 const disciplines = [
   'Mechanical design',
@@ -14,13 +13,6 @@ const disciplines = [
   'Localisation',
   'Motion planning',
   'Decision-making',
-];
-
-const stats = [
-  { value: new Date().getFullYear() - 2018, suffix: '+', label: 'Seasons' },
-  { value: research.length, label: 'Papers & posters' },
-  { value: sponsorData.length, label: 'Sponsors' },
-  { value: 1, suffix: 'st', label: 'Indian team in MSL' },
 ];
 
 const About = () => {
@@ -58,15 +50,19 @@ const About = () => {
 
         <div className="mt-14 grid gap-14 lg:grid-cols-[1.3fr_1fr] lg:gap-20">
           <div>
-            <ScrollText
-              className="font-sans text-[clamp(1.5rem,2.8vw,2.4rem)] font-medium leading-[1.25] tracking-[-0.015em]"
-              text="A multidisciplinary group of undergraduates at IIT Kanpur, building intelligent robots that see, think and act in messy real-world environments."
-            />
+            <Reveal>
+              <p className="font-sans text-[clamp(1.5rem,2.8vw,2.4rem)] font-medium leading-[1.25] tracking-[-0.015em] text-ink">
+                Undergraduates at IIT Kanpur building competition robots and doing the research behind them.
+              </p>
+            </Reveal>
             <Reveal delay={0.1} className="mt-8 max-w-2xl text-lg leading-relaxed text-ink/75">
               Since 2018 we have designed every part of our robots ourselves, from omni-wheel drivetrains and
               solenoid kickers to real-time vision, localisation and team strategy. After podium finishes at the
-              DJI RoboMaster AI Challenge, we became the first Indian team to qualify for the RoboCup Middle
-              Size League. Now we are moving into physical AI: robot arms that learn manipulation skills from
+              DJI RoboMaster AI Challenge, we became the{' '}
+              <strong className="font-semibold text-ink">
+                first Indian team to qualify for the RoboCup Middle Size League
+              </strong>
+              . Now we are moving into physical AI: robot arms that learn manipulation skills from
               data and follow plain-language instructions.
             </Reveal>
 
@@ -124,22 +120,6 @@ const About = () => {
             </figcaption>
           </figure>
         </div>
-
-        {/* Scoreboard: a blueprint panel that matches the CAD figure above */}
-        <Reveal className="blueprint mt-20 grid grid-cols-2 border-2 border-ink lg:grid-cols-4">
-          {stats.map((s, i) => (
-            <div
-              key={s.label}
-              className={`p-6 sm:p-8 ${i % 2 ? '' : 'border-r-2'} ${i < 2 ? 'border-b-2 lg:border-b-0' : ''} border-ink/15 lg:border-r-2 lg:last:border-r-0`}
-            >
-              <span className="block h-1 w-8 bg-volt" aria-hidden />
-              <p className="display mt-4 text-7xl text-ink sm:text-8xl">
-                <Counter to={s.value} from={s.value <= 1 ? s.value : 0} suffix={s.suffix} />
-              </p>
-              <p className="label mt-2 text-ink/60">{s.label}</p>
-            </div>
-          ))}
-        </Reveal>
       </div>
     </section>
   );
