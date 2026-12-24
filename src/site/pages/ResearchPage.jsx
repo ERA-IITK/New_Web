@@ -7,7 +7,7 @@ const years = research.map((r) => Number(r.year));
 const stats = [
   { value: research.length, label: 'Papers & posters' },
   { value: Math.min(...years), label: 'First publication' },
-  { value: Math.max(...years), label: 'Latest submission' },
+  { value: Math.max(...years), label: 'Latest work' },
 ];
 
 const ResearchPage = () => (

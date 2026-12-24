@@ -6,7 +6,7 @@ import { Arrow, Reveal, SectionHeading, SplitText } from '../components/motion';
 import { useLenis } from '../components/SmoothScroll';
 
 export const projectIntro =
-  'Before RoboCup, ERA built PHASR, two generations of Dexter, an excavator and a BIRAC-funded wheelchair, alongside our RoboMaster robots. Each one taught us something our robots still use today.';
+  'Today we build football robots for RoboCup and a rescue robot for RoboFest. Before them came PHASR, two generations of Dexter, an excavator and a BIRAC-funded wheelchair, alongside our RoboMaster robots.';
 
 const useIsDesktop = () => {
   const query = '(min-width: 1024px)';
@@ -125,7 +125,7 @@ export const ProjectAccordion = () => {
                       animate={{ opacity: 1, y: 0, transition: { delay: 0.2 } }}
                       exit={{ opacity: 0, transition: { duration: 0.1 } }}
                     >
-                      <p className="label mb-2 text-volt">Project {String(i + 1).padStart(2, '0')}</p>
+                      <p className="label mb-2 text-volt">Project {String(i + 1).padStart(2, '0')}{p.note && ` · ${p.note}`}</p>
                       <h3 className="display text-5xl sm:text-7xl">
                         <SplitText text={p.name} animateOnMount delay={0.25} stagger={0.05} />
                       </h3>
@@ -133,7 +133,7 @@ export const ProjectAccordion = () => {
                   ) : (
                     <motion.p
                       key="closed"
-                      className="display absolute bottom-5 left-5 text-2xl text-chalk/80 lg:bottom-8 lg:left-1/2 lg:origin-center lg:-translate-x-1/2 lg:-rotate-90 lg:whitespace-nowrap"
+                      className="display absolute bottom-5 left-5 text-2xl text-chalk/80 lg:bottom-6 lg:left-1/2 lg:-translate-x-1/2 lg:rotate-180 lg:whitespace-nowrap lg:[writing-mode:vertical-rl]"
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1, transition: { delay: 0.2 } }}
                       exit={{ opacity: 0, transition: { duration: 0.1 } }}
@@ -167,7 +167,7 @@ export const ProjectAccordion = () => {
 
 // Projects page: full-width cards that stack and shrink as you scroll.
 const StackCard = ({ project, index, total, progress }) => {
-  const targetScale = 1 - (total - index) * 0.04;
+  const targetScale = 1 - (total - index) * 0.03;
   const range = [index / total, 1];
   const scale = useTransform(progress, range, [1, targetScale]);
   const imgRef = useRef(null);
@@ -178,7 +178,7 @@ const StackCard = ({ project, index, total, progress }) => {
     <div ref={imgRef} className="sticky top-0 flex h-[75vh] items-center justify-center sm:h-screen">
       <motion.article
         className="relative h-[52vh] w-full origin-top overflow-hidden sm:h-[70vh] border-2 border-chalk/20 bg-coal"
-        style={{ scale, top: `calc(${index * 22}px)` }}
+        style={{ scale, top: `calc(${index * 14}px)` }}
       >
         <motion.img
           src={project.image}
@@ -191,7 +191,7 @@ const StackCard = ({ project, index, total, progress }) => {
         <div className="absolute inset-x-0 top-0 flex items-end justify-between gap-6 p-6 sm:bottom-0 sm:top-auto sm:p-10">
           <div>
             <p className="label inline-block bg-volt px-2 py-1 text-ink">
-              {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
+              {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}{project.note && ` · ${project.note}`}
             </p>
             <h2 className="display mt-3 text-[clamp(3.5rem,10vw,9rem)]">
               {project.name}
@@ -219,7 +219,7 @@ const Projects = () => (
   <section id="projects" className="relative bg-ink py-24 sm:py-32">
     <div className="container-site">
       <div className="mb-14 flex flex-col justify-between gap-8 md:flex-row md:items-end">
-        <SectionHeading num="03" kicker="Builds" title="Robots we've built">
+        <SectionHeading num="04" kicker="Builds" title="Robots we've built">
           {projectIntro}
         </SectionHeading>
         <Reveal delay={0.2}>

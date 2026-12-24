@@ -1,6 +1,6 @@
 // Team data. Photos are web-sized copies (see src/assets/optimized/team) of the
 // originals in src/assets/team.
-const photos = import.meta.glob('../../assets/optimized/team/*.jpg', {
+const photos = import.meta.glob(['../../assets/optimized/team/*.jpg', '!**/{ishita,om-upadhyaya}.jpg'], {
   eager: true,
   import: 'default',
 });
@@ -60,14 +60,6 @@ export const juniorMembers = [
     linkedin: 'https://www.linkedin.com/in/aadya-v-r-23073a389/',
   },
   {
-    name: 'Ishita Singh',
-    email: 'ishitasi25@iitk.ac.in',
-    image: photo('ishita'),
-    github: 'https://github.com/ishitasi1304',
-    instagram: 'https://www.instagram.com/sirignatiusthethird?igsh=MXNjY2xjcnJscHdjaw==',
-    linkedin: 'https://www.linkedin.com/in/ishita-singh-947012341',
-  },
-  {
     name: 'Lakshya Agarwal',
     email: 'lakshyaag25@iitk.ac.in',
     image: photo('lakshya'),
@@ -82,13 +74,6 @@ export const juniorMembers = [
     github: 'https://github.com/lavanyap-2107',
     instagram: 'https://www.instagram.com/p.lavanya.02?igsh=c3cxMzk1aHhhemJh',
     linkedin: 'https://www.linkedin.com/in/lavanya-prakash-11abb536b',
-  },
-  {
-    name: 'Om Upadhyaya',
-    email: 'omupadhyaya25@iitk.ac.in',
-    image: photo('om-upadhyaya'),
-    github: 'https://github.com/OmUpadhyaya',
-    linkedin: 'https://www.linkedin.com/in/om-upadhyaya-383724240/',
   },
   {
     name: 'Praneel Pathak',
@@ -152,6 +137,27 @@ export const juniorMembers = [
 // (github.com/pastheadA etc.), so only their names and emails are kept.
 export const pastHeads = [
   {
+    year: '2025–26',
+    members: [
+      {
+        name: 'Arbaaz Tanveer',
+        email: 'arbaazt23@iitk.ac.in',
+        image: photo('2025-26head1'),
+        github: 'https://github.com/Arbaaz-Tanveer',
+        instagram: 'https://www.instagram.com/arbaaz_tanveer/',
+        linkedin: 'https://www.linkedin.com/in/arbaaz-tanveer-1320a7288/',
+      },
+      {
+        name: 'Vihaan Sapra',
+        email: 'svihaan23@iitk.ac.in',
+        image: photo('2025-26head2'),
+        github: 'https://github.com/vihaan211005',
+        instagram: 'https://www.instagram.com/sapra.vihaan2/',
+        linkedin: 'https://www.linkedin.com/in/vihaansapra',
+      },
+    ],
+  },
+  {
     year: '2024–25',
     members: [
       {
@@ -164,7 +170,7 @@ export const pastHeads = [
       },
       {
         name: 'Nikhil Gupta',
-        email: 'nikhilg@iitk.ac.in',
+        email: 'nikhilg22@iitk.ac.in',
         image: photo('2024-25head2'),
         github: 'https://github.com/nikhilg2603',
         instagram: 'https://www.instagram.com/nikhil_gupta_36/',
@@ -172,11 +178,18 @@ export const pastHeads = [
       },
       {
         name: 'Debraj Karmakar',
-        email: 'debrajk@iitk.ac.in',
+        email: 'debrajk22@iitk.ac.in',
         image: photo('2024-25head3'),
         github: 'https://github.com/debrajk22',
         instagram: 'https://www.instagram.com/debraj___k/',
         linkedin: 'https://www.linkedin.com/in/debraj-karmakar-a3758a255/',
+      },
+      {
+        name: 'Shivansh Mangal',
+        email: 'shivanshm22@iitk.ac.in',
+        image: photo('2024-25head4'),
+        instagram: 'https://www.instagram.com/mangal_shivansh/',
+        linkedin: 'https://www.linkedin.com/in/shivansh-mangal-9b86b1253/',
       },
     ],
   },

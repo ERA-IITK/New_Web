@@ -68,6 +68,10 @@ const navLinks = [
   },
 ];
 
+import robocupRobots from '../assets/optimized/robocup-msl.webp';
+import rescueRobot from '../assets/optimized/robofest-rescue.webp';
+import posterPhoto from '../assets/optimized/robocup-poster-2026.webp';
+
 const research = [
   {
     id: 'research-1',
@@ -104,10 +108,12 @@ const research = [
     title: 'RoboCup Symposium',
     icon: prototyping,
     year: '2026',
-    type: 'Paper',
+    type: 'Paper & poster',
     description:
-      "Research paper submitted to the RoboCup Symposium 2026, presenting our latest work developed through the RoboCup project.",
-    link: 'https://drive.google.com/file/d/1-Qtn6ZhFEgJ89u4zeriIqfu2VxVylVtQ/view?usp=sharing',
+      'Poster presented at the RoboCup Symposium 2026 in Incheon: "Visual Localization and Detection via Monocular Omni-Vision". The robot finds itself and the ball using ordinary cameras instead of LiDAR, with a mean position error of 4.2 cm. The paper is accepted for the symposium proceedings (Springer LNAI) and is not published yet.',
+    image: posterPhoto,
+    imageCaption: 'Rattandeep Singh Puar with our poster in Incheon',
+    link: 'https://drive.google.com/file/d/1qdElr48tMW6VcadNKyf_A-h6c-cFnsvA/view?usp=sharing',
   },
 ];
 
@@ -171,6 +177,17 @@ const research = [
 // ];
 
 const projects = [
+  {
+    id: 'project-robocup',
+    name: 'RoboCup MSL',
+    image: robocupRobots,
+  },
+  {
+    id: 'project-robofest',
+    name: 'RoboFest Rescue',
+    image: rescueRobot,
+    note: 'CAD model', // swap the picture and delete this line once the robot is assembled
+  },
   {
     id: 'project-1',
     name: 'PHASR',
@@ -410,11 +427,27 @@ const achievements = [
   },
   {
     year: "2026",
+    category: "Competition",
+    title: "TEKNOFEST",
+    location: "Türkiye",
+    description:
+      "Cleared the Technical Qualification round of the Robotics Applications in Industry Competition.",
+  },
+  {
+    year: "2026",
     category: "Research",
     title: "RoboCup Symposium 2026",
-    location: "Seoul, South Korea",
+    location: "Incheon, South Korea",
     description:
-      "Submitted a research paper on our Localisation Algorithm to the RoboCup Symposium 2026.",
+      "Presented a poster on our localisation work. The paper is accepted for the symposium proceedings.",
+  },
+  {
+    year: "2026",
+    category: "Competition",
+    title: "Robofest Gujarat 6.0",
+    location: "Gujarat, India",
+    description:
+      "Level 2: proof of concept of an autonomous tracked robot that searches for disaster survivors.",
   },
 ];
 

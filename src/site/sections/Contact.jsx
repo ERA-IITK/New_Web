@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { links, socials } from '../data/links';
+import { links } from '../data/links';
+import SocialMenu from '../components/SocialMenu';
 import { Arrow, Reveal, SectionHeading } from '../components/motion';
+import { sendContact } from '../../utils/sendContact';
 
 const emptyForm = { name: '', email: '', organization: '', contact: '', message: '' };
 
@@ -58,19 +60,21 @@ const Contact = () => {
     e.preventDefault();
     setStatus({ state: 'loading', message: '' });
     try {
-      const res = await fetch(links.contactScript, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
-      });
-      const text = await res.text();
-      let result;
-      try {
-        result = JSON.parse(text);
-      } catch {
-        throw new Error('Unexpected response from server');
-      }
-      if (result.result !== 'success') throw new Error(result.message || 'Unknown error');
+      await sendContact(form);
+      // BACKUP: the old Google Sheet version. To go back, remove the line above and uncomment this block.
+      // const res = await fetch(links.contactScript, {
+      //   method: 'POST',
+      //   headers: { 'Content-Type': 'application/json' },
+      //   body: JSON.stringify(form),
+      // });
+      // const text = await res.text();
+      // let result;
+      // try {
+      //   result = JSON.parse(text);
+      // } catch {
+      //   throw new Error('Unexpected response from server');
+      // }
+      // if (result.result !== 'success') throw new Error(result.message || 'Unknown error');
       setForm(emptyForm);
       setStatus({ state: 'success', message: "Thanks! Your details have been saved. We'll be in touch." });
     } catch (err) {
@@ -83,7 +87,7 @@ const Contact = () => {
       <div className="tech relative overflow-hidden py-24 text-chalk sm:py-32">
         <div className="container-site relative grid gap-16 lg:grid-cols-[1fr_1.1fr]">
           <div>
-            <SectionHeading num="06" kicker="Contact" title="Get in touch">
+            <SectionHeading num="07" kicker="Contact" title="Get in touch">
               Want to sponsor us, collaborate on research, or join the team? Send a message and we&rsquo;ll get
               back to you.
             </SectionHeading>
@@ -94,19 +98,7 @@ const Contact = () => {
               >
                 {links.email}
               </a>
-              <div className="flex flex-wrap gap-2">
-                {socials.map((s) => (
-                  <a
-                    key={s.label}
-                    href={s.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="label inline-flex min-h-[44px] items-center border-2 border-chalk/40 px-3 py-2 transition-colors hover:border-volt hover:bg-volt hover:text-ink"
-                  >
-                    {s.label}
-                  </a>
-                ))}
-              </div>
+              <SocialMenu />
             </Reveal>
           </div>
 
@@ -179,15 +171,6 @@ const Contact = () => {
 
       <div className="bg-ink py-20">
         <div className="container-site">
-          <Reveal className="mb-8 flex items-end justify-between gap-6">
-            <div>
-              <p className="label mb-3 text-volt">Instagram</p>
-              <h3 className="display text-5xl sm:text-6xl">@era.iitk</h3>
-            </div>
-            <a href="https://instagram.com/era.iitk" target="_blank" rel="noopener noreferrer" className="btn-line shrink-0 text-chalk">
-              Follow <Arrow />
-            </a>
-          </Reveal>
           <div ref={instaRef} className="insta-embed elfsight-app-bcdddf16-aa00-448f-8745-fb6762e5b41d" data-elfsight-app-lazy />
         </div>
       </div>

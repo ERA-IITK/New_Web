@@ -1,15 +1,17 @@
 import { Link } from 'react-router-dom';
-import { links, socials } from '../data/links';
+import { links, recruitUrl, showJoin, socials } from '../data/links';
 import { Arrow } from './motion';
 import goalEnd from '../assets/footer-goal-end.svg';
 
 const explore = [
   ['Projects', '/projects'],
+  ['Competitions', '/competitions'],
   ['Research', '/research'],
   ['Team', '/team'],
   ['Learning', '/learning'],
   ['Sponsors', '/#sponsors'],
   ['Contact', '/#contact'],
+  ...(showJoin ? [['Join us', recruitUrl]] : []),
 ];
 
 const Footer = () => (
@@ -37,7 +39,7 @@ const Footer = () => (
           <ul className="space-y-1 sm:space-y-2">
             {explore.map(([label, to]) => (
               <li key={label}>
-                <Link to={to} className="display inline-block py-1 text-2xl text-chalk transition-colors hover:text-volt sm:py-0 sm:text-3xl">
+                <Link to={to} reloadDocument={to === recruitUrl} className="display inline-block py-1 text-2xl text-chalk transition-colors hover:text-volt sm:py-0 sm:text-3xl">
                   {label}
                 </Link>
               </li>
@@ -66,7 +68,7 @@ const Footer = () => (
 
     <div className="container-site label flex flex-col gap-2 border-t border-chalk/15 py-5 text-chalk/60 sm:flex-row sm:justify-between">
       <span>© {new Date().getFullYear()} Équipe de Robotique Autonome · IIT Kanpur</span>
-      <span>Kanpur, Uttar Pradesh, India</span>
+      <span>IIT Kanpur, Uttar Pradesh</span>
     </div>
   </footer>
 );

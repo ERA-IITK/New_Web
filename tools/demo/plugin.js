@@ -1,0 +1,47 @@
+// `npm run dev` without Supabase keys: serves the portal from a throwaway local database
+// running the real migration. Restarting the dev server resets it. Never part of a build.
+export default function demo() {
+  return {
+    name: 'era-demo-backend',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url === '/recruit') { res.writeHead(301, { location: '/recruit/' }); return res.end(); }
+        return next();
+      });
+      if (server.config.env.VITE_SUPABASE_URL) return;
+      let ready;
+      const files = new Map();
+      server.middlewares.use('/__demo', async (req, res) => {
+        const send = (code, body) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(body ?? null)); };
+        try {
+          const { rpc, as } = await import('./db.js');
+          const { seedDemo, demoSync, login } = await import('./seed.js');
+          const db = await (ready ??= seedDemo());
+          const url = new URL(req.url, 'http://x');
+          if (url.pathname === '/file') {
+            const f = files.get(url.searchParams.get('path'));
+            res.writeHead(f ? 200 : 404, { 'content-type': f?.type ?? 'text/plain' });
+            return res.end(f?.body ?? 'This sample submission has no real file behind it.');
+          }
+          const chunks = [];
+          for await (const c of req) chunks.push(c);
+          const body = Buffer.concat(chunks);
+          if (url.pathname === '/upload') {
+            const path = decodeURIComponent(req.headers['x-path']);
+            await as(db, req.headers['x-uid'], (tx) => tx.query("insert into storage.objects (bucket_id, name) values ('submissions', $1)", [path]));
+            files.set(path, { body, type: req.headers['content-type'] });
+            return send(200, true);
+          }
+          const args = JSON.parse(body);
+          if (url.pathname === '/login') return send(200, await login(db, args.email));
+          if (url.pathname === '/sync') return send(200, await demoSync(db, args.task_id));
+          const result = await rpc(db, args.uid, args.name, args.args);
+          if (/^admin_(save|delete)_news$/.test(args.name)) server.ws.send('era:news'); // Supabase does this with a trigger
+          return send(200, result);
+        } catch (e) {
+          return send(400, { error: e.message });
+        }
+      });
+    },
+  };
+}

@@ -56,6 +56,12 @@ export const ResearchList = () => {
                       <div>
                         <p className="label text-volt sm:hidden">{r.type}</p>
                         <p className="mt-2 max-w-2xl text-lg leading-relaxed text-chalk/85 sm:mt-0">{r.description}</p>
+                        {r.image && (
+                          <figure className="mt-6 max-w-xs">
+                            <img src={r.image} alt={r.imageCaption} loading="lazy" width="800" height="1066" className="h-auto w-full border-2 border-chalk/40" />
+                            <figcaption className="mt-2 text-sm text-chalk/70">{r.imageCaption}</figcaption>
+                          </figure>
+                        )}
                         <a href={r.link} target="_blank" rel="noopener noreferrer" className="btn-volt mt-6">
                           Read publication <Arrow />
                         </a>
@@ -76,7 +82,7 @@ const Research = () => (
   <section id="research" className="paper relative py-24 sm:py-32">
     <div className="container-site">
       <div className="mb-14 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-        <SectionHeading num="04" kicker="Research" title="On paper" className="flex-1">
+        <SectionHeading num="05" kicker="Research" title="On paper" className="flex-1">
           {researchIntro}
         </SectionHeading>
         <Reveal delay={0.2}>

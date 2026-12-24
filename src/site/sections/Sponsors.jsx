@@ -7,7 +7,7 @@ const Sponsors = () => (
   <section id="sponsors" className="relative bg-ink py-24 sm:py-32">
     <div className="container-site">
       <div className="flex flex-col justify-between gap-10 lg:flex-row lg:items-end">
-        <SectionHeading num="05" kicker="Partners" title="Our sponsors" className="flex-1">
+        <SectionHeading num="06" kicker="Partners" title="Our sponsors" className="flex-1">
           ERA is run entirely by students. Our partners help pay for the motors, sensors, compute and
           competition entries that let a student team from Kanpur take on the world&rsquo;s best robot football teams.
         </SectionHeading>

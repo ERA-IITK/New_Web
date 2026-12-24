@@ -5,6 +5,7 @@ import { SectionWrapper } from '../../hoc';
 import { slideIn } from '../../utils/motion';
 import { send, sendHover } from '../../assets';
 import InstaHandle from './InstaHandle';
+import { sendContact } from '../../utils/sendContact';
 
 const Contact = () => {
   const formRef = useRef();
@@ -27,37 +28,43 @@ const Contact = () => {
     setLoading(true);
 
     try {
-      const scriptURL = "https://script.google.com/macros/s/AKfycbw78xJ_5UvrQiJb_ZNm6ayIDYuz3lHSVbIfnAo_rN0FL9PzKaDl5JzHfsAXSlsJadmr/exec"; // replace with /exec URL
+      await sendContact(form);
+      alert("✅ Thank you! Your details have been saved.");
+      setForm({ name: "", email: "", organization: "", contact: "", message: "" });
 
-      const res = await fetch(scriptURL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-
-      // Read the body once
-      const text = await res.text();
-      let result;
-      try {
-        result = JSON.parse(text);
-      } catch {
-        throw new Error("Invalid JSON response from server: " + text);
-      }
-
-      console.log("Server response:", result);
-
-      if (result.result === "success") {
-        alert("✅ Thank you! Your details have been saved.");
-        setForm({
-          name: "",
-          email: "",
-          organization: "",
-          contact: "",
-          message: "",
-        });
-      } else {
-        throw new Error(result.message || "Unknown error");
-      }
+      // BACKUP: the old Google Sheet version. To go back, remove the lines above (sendContact to
+      // setForm) and uncomment this block.
+      // const scriptURL = "https://script.google.com/macros/s/AKfycbw78xJ_5UvrQiJb_ZNm6ayIDYuz3lHSVbIfnAo_rN0FL9PzKaDl5JzHfsAXSlsJadmr/exec"; // replace with /exec URL
+      //
+      // const res = await fetch(scriptURL, {
+      //   method: "POST",
+      //   headers: { "Content-Type": "application/json" },
+      //   body: JSON.stringify(form),
+      // });
+      //
+      // // Read the body once
+      // const text = await res.text();
+      // let result;
+      // try {
+      //   result = JSON.parse(text);
+      // } catch {
+      //   throw new Error("Invalid JSON response from server: " + text);
+      // }
+      //
+      // console.log("Server response:", result);
+      //
+      // if (result.result === "success") {
+      //   alert("✅ Thank you! Your details have been saved.");
+      //   setForm({
+      //     name: "",
+      //     email: "",
+      //     organization: "",
+      //     contact: "",
+      //     message: "",
+      //   });
+      // } else {
+      //   throw new Error(result.message || "Unknown error");
+      // }
 
     } catch (error) {
       console.error("Error!", error);
