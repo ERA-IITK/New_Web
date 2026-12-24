@@ -97,7 +97,7 @@ const TeamPage = () => (
   <>
     <PageHeader kicker="Team" title="The team" image={teamGroup}>
       ERA was founded in 2018 under Prof. Laxmidhar Behera, now the director of IIT Mandi. We continue
-      to work with faculty, our current advisor being Prof. Indranil Saha. Since then we have grown in
+      to work with faculty, our current advisor being Prof. Abhilash Patel (Electrical Engineering). Since then we have grown in
       number and ability, taking on projects, competing, and publishing research.
     </PageHeader>
 

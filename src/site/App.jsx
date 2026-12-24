@@ -13,6 +13,7 @@ import CompetitionsPage from './pages/CompetitionsPage';
 import ResearchPage from './pages/ResearchPage';
 import TeamPage from './pages/TeamPage';
 import LearningPage from './pages/LearningPage';
+import SlidesPage from './pages/SlidesPage';
 
 const AnimatedRoutes = () => {
   const location = useLocation();
@@ -25,6 +26,7 @@ const AnimatedRoutes = () => {
         <Route path="/research" element={<PageTransition><ResearchPage /></PageTransition>} />
         <Route path="/team" element={<PageTransition><TeamPage /></PageTransition>} />
         <Route path="/learning" element={<PageTransition><LearningPage /></PageTransition>} />
+        <Route path="/slides" element={<PageTransition><SlidesPage /></PageTransition>} />
         <Route path="*" element={<PageTransition><Home /></PageTransition>} />
       </Routes>
     </AnimatePresence>
