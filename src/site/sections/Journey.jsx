@@ -212,7 +212,7 @@ const HorizontalTrack = () => {
   const shown = [masterShown, cupShown, labIn];
 
   return (
-    <div ref={sectionRef} className="relative hidden md:block" style={{ height: `calc(100vh + ${distance}px)` }}>
+    <div ref={sectionRef} className="relative hidden [@media(min-width:768px)_and_(min-height:560px)]:block" style={{ height: `calc(100vh + ${distance}px)` }}>
       <div className="arena sticky top-0 flex h-screen flex-col justify-center overflow-hidden text-chalk">
         <ArenaLines className="absolute inset-0 h-full w-full text-chalk/10" />
         <motion.div className="turf absolute inset-0" style={{ opacity: cupIn }}>
@@ -222,8 +222,8 @@ const HorizontalTrack = () => {
           <LabLines className="absolute inset-0 h-full w-full text-[#a99bff]/20" />
         </motion.div>
 
-        <div className="container-site relative mb-10">
-          <SectionHeading num="02" kicker="Year by year" title="The journey" size="text-[clamp(3.4rem,8vw,7.5rem)]" />
+        <div className="container-site relative mb-10 [@media(max-height:700px)]:mb-4">
+          <SectionHeading num="02" kicker="Year by year" title="The journey" size="text-[clamp(3.4rem,min(8vw,14vh),7.5rem)]" />
           <div className="label absolute bottom-3 right-5 sm:right-8 lg:right-12">
             {eras.map((era, i) => (
               <motion.span key={era.id} className={`absolute bottom-0 right-0 whitespace-nowrap ${era.accent}`} style={{ opacity: shown[i] }}>
@@ -249,7 +249,7 @@ const HorizontalTrack = () => {
         </div>
 
         {/* Track line with a marker that changes with the era: wheel, ball, then a chip */}
-        <div className="relative mt-10 h-12">
+        <div className="relative mt-10 h-12 [@media(max-height:700px)]:mt-4">
           <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 bg-chalk/70" />
           <motion.div className="absolute top-0 h-12 w-12" style={{ x: markerX, rotate: markerRotate }}>
             {[Wheel, Ball, Node].map((Icon, i) => (
@@ -264,9 +264,9 @@ const HorizontalTrack = () => {
   );
 };
 
-// Phones: each era is a row of tickets you swipe sideways, with the next one peeking in.
+// Phones, and screens too short for the pinned track: each era is a row of tickets you swipe sideways, with the next one peeking in.
 const VerticalList = () => (
-  <div className="relative text-chalk md:hidden">
+  <div className="relative text-chalk [@media(min-width:768px)_and_(min-height:560px)]:hidden">
     <div className="arena pt-20">
       <div className="container-site">
         <SectionHeading num="02" kicker="Year by year" title="The journey" />

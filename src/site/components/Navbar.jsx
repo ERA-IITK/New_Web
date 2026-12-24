@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import logo from '../../assets/logo.png';
-import { navItems, socials } from '../data/links';
+import { navItems, recruitUrl, showJoin, socials } from '../data/links';
 import { scrollToTarget, useLenis } from './SmoothScroll';
 
 const NavItem = ({ item, active, onNavigate, className, children }) => {
@@ -10,6 +10,7 @@ const NavItem = ({ item, active, onNavigate, className, children }) => {
   const { pathname } = useLocation();
   const lenis = useLenis();
 
+  if (item.href) return <a href={item.href} className={className}>{children}</a>;
   if (item.to) {
     return (
       <Link to={item.to} onClick={onNavigate} className={className} aria-current={active ? 'page' : undefined}>
@@ -48,6 +49,14 @@ const Navbar = () => {
 
   useEffect(() => setOpen(false), [pathname]);
 
+  // Turning a tablet can switch to the wide menu: close the full-screen one, or scrolling stays locked.
+  useEffect(() => {
+    const wide = window.matchMedia('(min-width: 1160px)');
+    const close = () => setOpen(false);
+    wide.addEventListener('change', close);
+    return () => wide.removeEventListener('change', close);
+  }, []);
+
   useEffect(() => {
     if (!open) return undefined;
     const onKey = (e) => {
@@ -78,11 +87,11 @@ const Navbar = () => {
         >
           <div className="container-site flex h-16 items-center justify-between gap-6 sm:h-[72px]">
             <Link to="/" aria-label="ERA home" className="-m-2.5 flex items-center gap-3 p-2.5">
-              <img src={logo} alt="ERA" className="h-6 w-auto sm:h-7" />
-              <span className="label hidden border-l border-chalk/30 pl-3 text-chalk/70 lg:inline">IIT Kanpur</span>
+              <img src={logo} alt="ERA" className="h-9 w-auto sm:h-11" />
+              <span className="label hidden border-l border-chalk/30 pl-3 text-chalk/70 2xl:inline">IIT Kanpur</span>
             </Link>
 
-            <ul className="hidden items-center md:flex">
+            <ul className="hidden items-center min-[1160px]:flex">
               {navItems.map((item) => {
                 const active = item.to === pathname;
                 return (
@@ -90,7 +99,7 @@ const Navbar = () => {
                     <NavItem
                       item={item}
                       active={active}
-                      className={`label relative block px-3 py-6 transition-colors lg:px-4 ${
+                      className={`label relative block px-2.5 py-6 transition-colors xl:px-3 ${
                         active ? 'text-volt' : 'text-chalk/75 hover:text-chalk'
                       }`}
                     >
@@ -98,7 +107,7 @@ const Navbar = () => {
                       {active && (
                         <motion.span
                           layoutId="nav-bar"
-                          className="absolute inset-x-3 bottom-3 h-[3px] bg-volt lg:inset-x-4"
+                          className="absolute inset-x-2.5 bottom-3 h-[3px] bg-volt xl:inset-x-3"
                           transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                         />
                       )}
@@ -109,7 +118,12 @@ const Navbar = () => {
             </ul>
 
             <div className="flex items-center gap-2">
-              <NavItem item={{ hash: 'contact' }} className="btn-volt hidden !py-2.5 md:inline-flex">
+              {showJoin && (
+                <NavItem item={{ href: recruitUrl }} className="btn-line hidden !px-4 !py-2 text-chalk min-[1160px]:inline-flex">
+                  Join
+                </NavItem>
+              )}
+              <NavItem item={{ hash: 'contact' }} className="btn-volt hidden !px-4 !py-2.5 min-[1160px]:inline-flex">
                 Contact
               </NavItem>
               <button
@@ -117,7 +131,7 @@ const Navbar = () => {
                 onClick={() => setOpen((o) => !o)}
                 aria-label={open ? 'Close menu' : 'Open menu'}
                 aria-expanded={open}
-                className="relative grid h-11 w-11 place-items-center bg-volt text-ink md:hidden"
+                className="relative grid h-11 w-11 place-items-center bg-volt text-ink min-[1160px]:hidden"
               >
                 <motion.span
                   className="absolute h-[2px] w-5 bg-ink"
@@ -136,14 +150,15 @@ const Navbar = () => {
       <AnimatePresence>
         {open && (
           <motion.div
-            className="tech fixed inset-0 z-40 flex flex-col justify-between px-6 pb-10 pt-24 md:hidden"
+            className="tech fixed inset-0 z-40 flex flex-col justify-between gap-6 overflow-y-auto overscroll-contain px-6 pb-8 pt-20 min-[1160px]:hidden"
+            data-lenis-prevent
             initial={{ clipPath: 'inset(0 0 100% 0)' }}
             animate={{ clipPath: 'inset(0 0 0% 0)' }}
             exit={{ clipPath: 'inset(0 0 100% 0)' }}
             transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
           >
             <ul className="flex flex-col">
-              {[...navItems, { label: 'Contact', hash: 'contact' }].map((item, i) => (
+              {[...navItems, { label: 'Contact', hash: 'contact' }, ...(showJoin ? [{ label: 'Join us', href: recruitUrl }] : [])].map((item, i) => (
                 <motion.li
                   key={item.label}
                   className="border-b border-chalk/20"
@@ -155,7 +170,7 @@ const Navbar = () => {
                     item={item}
                     active={item.to === pathname}
                     onNavigate={() => setOpen(false)}
-                    className={`display flex items-center justify-between py-2 text-5xl ${
+                    className={`display flex items-center justify-between py-2 text-[clamp(1.75rem,5.4svh,3rem)] ${
                       item.to === pathname ? 'text-volt' : 'text-chalk'
                     }`}
                   >

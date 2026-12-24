@@ -3,9 +3,12 @@ import { Link } from 'react-router-dom';
 import { motion, useScroll, useTransform } from 'motion/react';
 import hero2560 from '../../assets/optimized/hero-2560.jpg';
 import hero1280 from '../../assets/optimized/hero-1280.jpg';
-import { links } from '../data/links';
 import { Arrow, SplitText, easeOut } from '../components/motion';
+import { SnowBank } from '../components/Snow';
+import { snow } from '../data/links';
 import { scrollToTarget, useLenis } from '../components/SmoothScroll';
+
+const MotionLink = motion.create(Link);
 
 const Hero = () => {
   const ref = useRef(null);
@@ -41,10 +44,8 @@ const Hero = () => {
         <div className="absolute inset-0 bg-gradient-to-b from-ink/70 via-transparent to-ink/90" />
 
         <motion.div className="container-site relative flex h-full flex-col justify-end pb-8 sm:pb-12" style={{ y: textY }}>
-          <motion.a
-            href={links.qualification}
-            target="_blank"
-            rel="noopener noreferrer"
+          <MotionLink
+            to="/competitions"
             className="group mb-6 flex w-fit items-stretch font-mono text-[11px] uppercase tracking-[0.12em] sm:text-xs"
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -54,14 +55,14 @@ const Hero = () => {
               <span className="blink h-2 w-2 rounded-full bg-ink" /> Live
             </span>
             <span className="flex items-center gap-2 bg-ink/85 px-3 py-2 text-chalk group-hover:text-volt">
-              RoboCup MSL 2026 · Submission sent 28/02/26 <Arrow className="h-3 w-3" />
+              Robofest Gujarat 6.0 · Level 2 prototype <Arrow className="h-3 w-3" />
             </span>
-          </motion.a>
+          </MotionLink>
 
           <h1 className="display text-[clamp(2.65rem,9vw,10rem)] text-chalk sm:whitespace-nowrap">
-            <SplitText text="Perceive. Think." animateOnMount delay={0.3} stagger={0.07} />{' '}
+            <SplitText text="Ignite. Innovate." animateOnMount delay={0.3} stagger={0.07} />{' '}
             <span className="relative inline-block">
-              <SplitText text="Act." animateOnMount delay={0.45} stagger={0.07} />
+              <SplitText text="Inspire." animateOnMount delay={0.45} stagger={0.07} />
               <svg
                 viewBox="0 0 300 20"
                 preserveAspectRatio="none"
@@ -108,7 +109,7 @@ const Hero = () => {
           </motion.div>
         </motion.div>
       </div>
-
+      {snow && <SnowBank />}
     </section>
   );
 };

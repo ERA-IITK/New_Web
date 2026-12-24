@@ -38,12 +38,18 @@ const MemberCard = ({ member, index, role }) => (
     className="group relative border-2 border-ink bg-chalk p-2 shadow-[6px_6px_0_#0a0f1d]"
   >
     <div className="relative aspect-[4/5] overflow-hidden bg-ink">
-      <img
-        src={member.image}
-        alt={member.name}
-        loading="lazy"
-        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-      />
+      {member.image ? (
+        <img
+          src={member.image}
+          alt={member.name}
+          loading="lazy"
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+      ) : (
+        <span aria-hidden className="tech display grid h-full w-full place-items-center text-[clamp(4rem,10vw,7rem)] text-chalk/80">
+          {member.name.split(' ').map((w) => w[0]).join('')}
+        </span>
+      )}
       <span className="display absolute left-0 top-0 hidden h-14 w-14 place-items-center sm:grid bg-volt text-4xl text-ink">
         {index + 1}
       </span>
