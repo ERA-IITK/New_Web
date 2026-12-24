@@ -68,6 +68,10 @@ const navLinks = [
   },
 ];
 
+import robocupRobots from '../assets/optimized/robocup-msl.webp';
+import rescueRobot from '../assets/optimized/robofest-rescue.webp';
+import posterPhoto from '../assets/optimized/robocup-poster-2026.webp';
+
 const research = [
   {
     id: 'research-1',
@@ -104,10 +108,12 @@ const research = [
     title: 'RoboCup Symposium',
     icon: prototyping,
     year: '2026',
-    type: 'Paper',
+    type: 'Paper & poster',
     description:
-      "Research paper submitted to the RoboCup Symposium 2026, presenting our latest work developed through the RoboCup project.",
-    link: 'https://drive.google.com/file/d/1-Qtn6ZhFEgJ89u4zeriIqfu2VxVylVtQ/view?usp=sharing',
+      'Poster presented at the RoboCup Symposium 2026 in Incheon: "Visual Localization and Detection via Monocular Omni-Vision". The robot finds itself and the ball using ordinary cameras instead of LiDAR, with a mean position error of 4.2 cm. The paper is accepted for the symposium proceedings (Springer LNAI) and is not published yet.',
+    image: posterPhoto,
+    imageCaption: 'Rattandeep Singh Puar with our poster in Incheon',
+    link: 'https://drive.google.com/file/d/1qdElr48tMW6VcadNKyf_A-h6c-cFnsvA/view?usp=sharing',
   },
 ];
 
@@ -171,6 +177,17 @@ const research = [
 // ];
 
 const projects = [
+  {
+    id: 'project-robocup',
+    name: 'RoboCup MSL',
+    image: robocupRobots,
+  },
+  {
+    id: 'project-robofest',
+    name: 'RoboFest Rescue',
+    image: rescueRobot,
+    note: 'CAD model', // swap the picture and delete this line once the robot is assembled
+  },
   {
     id: 'project-1',
     name: 'PHASR',
@@ -266,7 +283,7 @@ const sponsorData = [
   {
     id: 'sponsor-1',
     name: 'IITK',
-    description: 'The Indian Institute of Technology Kanpur, supporting innovation, research, and technological excellence.',
+    description: 'Our home institute, where every ERA robot is designed, built and tested on our own pitch.',
     link: 'https://www.iitk.ac.in/',
     logo: iitk_logo,
   },
@@ -274,7 +291,7 @@ const sponsorData = [
   {
     id: 'sponsor-2',
     name: 'Noccarc',
-    description: 'Building advanced robotic and automation solutions to transform industrial processes.',
+    description: 'A robotics and medical-devices company incubated at IIT Kanpur, backing the next generation of builders on campus.',
     link: 'https://noccarc.com/',
     logo: noccarc_logo,
   },
@@ -282,7 +299,7 @@ const sponsorData = [
   {
     id: 'sponsor-3',
     name: 'Ansys',
-    description: 'Engineering simulation software that enables teams to design, test, and build innovative products.',
+    description: 'Simulation software we use to design and test robot hardware before we cut any metal.',
     link: 'https://www.ansys.com/en-in',
     logo: ansys_logo,
   },
@@ -290,7 +307,7 @@ const sponsorData = [
   {
     id: 'sponsor-4',
     name: 'IEEE',
-    description: 'A global technical community advancing technology, engineering, and innovation through research and collaboration.',
+    description: 'Publisher of our papers at IEEE RO-MAN 2019 and IEEE/SICE SII 2024.',
     link: 'https://www.ieee.org/',
     logo: ieee_logo,
   },
@@ -298,7 +315,7 @@ const sponsorData = [
   {
     id: 'sponsor-5',
     name: 'AWS',
-    description: 'Cloud computing infrastructure and services enabling teams to build, deploy, and scale technology.',
+    description: 'Cloud compute for training the perception and robot-learning models behind our robots.',
     link: 'https://aws.amazon.com/',
     logo: aws_logo,
   },
@@ -306,7 +323,7 @@ const sponsorData = [
   {
     id: 'sponsor-6',
     name: 'NVIDIA',
-    description: 'Accelerating robotics and artificial intelligence through powerful computing platforms and technologies.',
+    description: 'Jetson computers that run real-time YOLO detection of the ball, robots and goals on our MSL robots.',
     link: 'https://www.nvidia.com/',
     logo: nvidia_logo,
   },
@@ -314,7 +331,7 @@ const sponsorData = [
   {
     id: 'sponsor-7',
     name: 'DJI',
-    description: 'Developing advanced robotics, drones, and intelligent systems that push the boundaries of autonomous technology.',
+    description: 'Host of the RoboMaster AI Challenge, where ERA finished 3rd overall in 2019 and 2022.',
     link: 'https://www.dji.com/',
     logo: dji_logo,
   },
@@ -322,7 +339,7 @@ const sponsorData = [
   {
     id: 'sponsor-8',
     name: 'Hyundai',
-    description: 'Driving the future of mobility through robotics, autonomous systems, and innovative engineering.',
+    description: 'Awarded ERA the Hyundai Hope Scholarship 2025 for an innovative idea for the automobile industry.',
     link: 'https://www.hyundai.com/',
     logo: hyundai_logo,
   },
@@ -410,11 +427,27 @@ const achievements = [
   },
   {
     year: "2026",
+    category: "Competition",
+    title: "TEKNOFEST",
+    location: "Türkiye",
+    description:
+      "Cleared the Technical Qualification round of the Robotics Applications in Industry Competition.",
+  },
+  {
+    year: "2026",
     category: "Research",
     title: "RoboCup Symposium 2026",
-    location: "Seoul, South Korea",
+    location: "Incheon, South Korea",
     description:
-      "Submitted a research paper on our Localisation Algorithm to the RoboCup Symposium 2026.",
+      "Presented a poster on our localisation work. The paper is accepted for the symposium proceedings.",
+  },
+  {
+    year: "2026",
+    category: "Competition",
+    title: "Robofest Gujarat 6.0",
+    location: "Gujarat, India",
+    description:
+      "Level 2: proof of concept of an autonomous tracked robot that searches for disaster survivors.",
   },
 ];
 

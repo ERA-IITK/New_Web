@@ -1,0 +1,17 @@
+project_id = "era-recruitment"
+
+[functions.kaggle-sync]
+# The function checks the caller itself: a cron secret or a signed-in user.
+verify_jwt = false
+
+[auth.email]
+otp_length = 6 # the sign-in form takes six digits
+
+# The first sign-in uses "confirmation", later ones use "magic_link". Both must show the code.
+[auth.email.template.confirmation]
+subject = "Your ERA sign-in code"
+content_path = "./supabase/templates/code.html"
+
+[auth.email.template.magic_link]
+subject = "Your ERA sign-in code"
+content_path = "./supabase/templates/code.html"

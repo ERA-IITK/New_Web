@@ -1,0 +1,93 @@
+# Recruitment portal
+
+Lives at `/recruit/`. Recruits and admins use the same address; admins get an extra **Admin** tab.
+
+## Try it now
+
+```
+npm install
+npm run dev        # open http://localhost:5173/recruit/
+npm test           # database rules and Kaggle sync
+```
+
+Without keys, `npm run dev` runs the real database rules on demo data. Any username works with any six digits. `head` is an admin.
+
+## Go live (about 30 minutes, free)
+
+1. **Create a project** at supabase.com. Pick the Mumbai region.
+2. **Database.** In the SQL editor run every file in `supabase/migrations/`, oldest first, then `supabase/seed.sql`, then make yourself admin:
+   `insert into public.admins (email) values ('YOUR_ID@iitk.ac.in');`
+3. **Email.** Supabase's own sender only reaches your project members, so recruits get nothing until you do this.
+   - Authentication > Emails > SMTP: use a Gmail account with an [app password](https://myaccount.google.com/apppasswords) (`smtp.gmail.com`, port 465), or Brevo (300 a day free).
+   - Authentication > Rate limits: raise emails per hour from 30 to about 200.
+   - Email templates: put `{{ .Token }}` in **both** *Confirm signup* and *Magic link*, for example `Your ERA code is {{ .Token }}`. Remove the link.
+   - Email provider settings: OTP length 6.
+   - Send yourself a code and check it is not in spam at iitk.ac.in.
+4. **Kaggle sync.** Create an API token at kaggle.com/settings with an account that hosts or has joined the competition, then:
+   ```
+   npx supabase login
+   npx supabase link --project-ref YOUR-REF
+   npx supabase secrets set KAGGLE_API_TOKEN=... CRON_SECRET=any-long-random-text
+   npx supabase functions deploy kaggle-sync
+   ```
+   Fill in the two placeholders in `supabase/cron.sql` and run it in the SQL editor. Boards now copy every 10 minutes.
+   (An older `kaggle.json` key works too: set `KAGGLE_USERNAME` and `KAGGLE_KEY` instead.)
+5. **Website.** On GitHub, Settings > Secrets and variables > Actions > **Variables**: add `VITE_SUPABASE_URL` and `VITE_SUPABASE_KEY` (the publishable key). Merge to `main` to deploy.
+
+## Set up an ML task
+
+Host a free Community Competition on Kaggle. In Admin > Tasks choose *By a Kaggle competition*, paste its link, save, and press **Copy the board now**. Recruits link their Kaggle username on the task page. The task counts as done when that username is on the Kaggle board.
+
+- The site keeps Kaggle's order, ranks and score text. After the competition closes it follows the final board.
+- Rows are matched by Kaggle username. If Kaggle leaves usernames out of the download, the admin page says so and matching falls back to the team name.
+- We cannot prove that a Kaggle username belongs to the person who typed it, only that no two recruits use the same one. Check the finalists.
+
+## Announcements
+
+Admin > News. Write a title and message, then **Post now** or pick a time under *Later*. Pinned ones stay at the top of the task page. Tick *sign-in page* to show one to people without an account. Open pages show it within about two seconds, as a card that slides in from the side, with an unread count. No refresh is needed. If the live connection is down, or more people are connected than the Supabase plan allows, pages still check every two minutes. *Bug bounty* and *Deadlines* fill in the text for you.
+
+## Contact form
+
+The form on the home page saves to Supabase. Read messages in Admin > Messages, answer by email, then mark them as answered. One address can send 5 an hour, and everyone together 100, so a spam script cannot fill the database.
+
+It used to write to a Google Sheet. That code is still in `src/site/sections/Contact.jsx`, commented out. The two `VITE_SUPABASE_...` variables must be set on GitHub before deploying, or the form cannot send.
+
+## Bug bounty
+
+1. Push the code to a public repo first. Recruits test on their own copy, not the live site.
+2. Admin > Bugs > Bounty settings: set the start time, tick *Show it to recruits*, save. They see a countdown, and the report form opens by itself.
+3. Press **Announce it**, check the text, post.
+4. Check reports in Admin > Bugs: accept, accept as small, mark as duplicate, or do not accept. Then check the fix, if there is one.
+
+- A report earns 5 in the first 12 hours. A fix earns 5 at any time, for whoever fixes it. Small slips earn 1. All of this, and the 30-point cap, is in the settings. Changing points also changes what was already earned.
+- Security reports are visible only to admins and the reporter, and always earn points.
+- Bounty points join the overall leaderboard once a person's mandatory tasks are done and scored. If you set an end time, reviewed work handed in after it does not count. For the Kaggle task, set the competition itself to close by then.
+- `npm run dev` must run without `.env.local` to be the demo copy.
+
+## Rules worth knowing
+
+- **Leaderboard** opens when every task marked mandatory and live is done. A reviewed task is done when submitted, until a reviewer sends it back. Adding a mandatory task later locks it again. Admins always see it.
+- **Overall points** are review scores plus Kaggle points: first place earns the task's full points, last place earns a share of 1/teams. The formula is in `leaderboard()` in the migration.
+- One task per domain, 20 attempts per task, 40 files per person, 10 MB per file.
+
+## Where things are stored
+
+| What | Where |
+| --- | --- |
+| Accounts, tasks, submissions, scores, feedback, Kaggle copy, contact messages | Supabase Postgres |
+| PDF, ZIP and image files | Supabase Storage, private bucket `submissions` |
+| Code and large CAD | Links to GitHub, Drive or Onshape |
+| Predictions | Kaggle |
+
+The free plan holds 500 MB of database and 1 GB of files, and pauses a project after a week without activity. Open the dashboard before recruitment starts and download the CSV when it ends.
+
+## Code
+
+`src/recruit/` screens, `backend.js` is the only file that talks to Supabase. `supabase/` database and sync. `tools/ascii/convert.py` rebuilds the art, `src/recruit/ascii.js` draws the moving scenes. `tools/demo/` is the local demo and never ships.
+
+## Opening recruitment
+
+The portal starts closed: only admins can sign in, and nobody else can create an account.
+
+1. Admin > Recruits > **Open the portal**. It takes effect at once; the same button closes it again.
+2. In `src/site/data/links.js` set `showJoin` to `true` and deploy, so the Join links appear in the menu and footer.
