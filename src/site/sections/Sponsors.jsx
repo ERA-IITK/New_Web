@@ -1,6 +1,6 @@
+import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { sponsorData } from '../../constants';
-import { links } from '../data/links';
 import { Arrow, Reveal, SectionHeading } from '../components/motion';
 
 const Sponsors = () => (
@@ -12,12 +12,13 @@ const Sponsors = () => (
           competition entries that let a student team from Kanpur take on the world&rsquo;s best robot football teams.
         </SectionHeading>
         <Reveal delay={0.2} className="flex shrink-0 flex-wrap gap-2">
+          {/* BACKUP: the older brochure had its own button.
           <a href={links.brochure} target="_blank" rel="noopener noreferrer" className="btn-volt">
             Brochure <Arrow />
-          </a>
-          <a href={links.pitchDeck} target="_blank" rel="noopener noreferrer" className="btn-line text-chalk">
+          </a> */}
+          <Link to="/slides" className="btn-volt">
             Pitch deck <Arrow />
-          </a>
+          </Link>
         </Reveal>
       </div>
     </div>

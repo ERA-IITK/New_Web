@@ -1,8 +1,11 @@
 export const links = {
-  brochure:
-    'https://www.dropbox.com/scl/fi/165w2ovsfg4wlif3zone6/Brochure.pdf?rlkey=wjhej532ayequjvny56ggnpjt&dl=0',
-  pitchDeck:
-    'https://www.canva.com/design/DAGOhAfwSf0/0mRDoO497Mu-Oyv8otnc9A/view?utm_content=DAGOhAfwSf0&utm_campaign=designshare&utm_medium=link&utm_source=editor',
+  // The team's slides. The /slides page shows src/assets/slides, with three videos; this is the PDF in public/.
+  slidesPdf: '/era-slides.pdf',
+  // BACKUP: the older brochure and pitch deck.
+  // brochure:
+  // 'https://www.dropbox.com/scl/fi/165w2ovsfg4wlif3zone6/Brochure.pdf?rlkey=wjhej532ayequjvny56ggnpjt&dl=0',
+  // pitchDeck:
+  // 'https://www.canva.com/design/DAGOhAfwSf0/0mRDoO497Mu-Oyv8otnc9A/view?utm_content=DAGOhAfwSf0&utm_campaign=designshare&utm_medium=link&utm_source=editor',
   qualification: 'https://drive.google.com/drive/folders/1PJzaDFzJmwwmaCXtmdlDpKaNBspfiGU3',
   robocupMsl: 'https://msl.robocup.org/',
   // The old Google Sheet form, kept as a backup. The form now saves to Supabase (src/utils/sendContact.js).

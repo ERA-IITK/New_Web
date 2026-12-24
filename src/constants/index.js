@@ -421,7 +421,7 @@ const achievements = [
     year: "2025",
     category: "Competition",
     title: "Inter IIT Tech Meet",
-    location: "India",
+    location: "IIT Patna",
     description:
       "Won Gold Medal for the Eternal Robotics Problem Statement at Inter IIT Tech Meet 14.0.",
   },
