@@ -36,6 +36,7 @@ export const currentHeads = [
     email: 'sushilk24@iitk.ac.in',
     image: photo('sushil-krishna-k'),
     github: 'https://github.com/k-sushil78569',
+    instagram: 'https://www.instagram.com/sushilkkrish/',
     linkedin: 'https://www.linkedin.com/in/sushil-krishna-8170a2210/',
   },
 ];
