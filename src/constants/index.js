@@ -80,7 +80,7 @@ const research = [
     year: '2019',
     type: 'Conference Paper',
     description:
-      "Published at the 28th IEEE International Conference on Robot & Human Interactive Communication. This work highlights ERA's early research contributions in robotics and human-robot interaction.",
+      'Published at the 28th IEEE International Conference on Robot & Human Interactive Communication: "Learning Optimal Parameterized Policy for High Level Strategies in a Game Setting". An early ERA paper on how robots can learn which strategy to play in a game.',
     link: 'https://ieeexplore.ieee.org/stamp/stamp.jsp?tp=&arnumber=8956383',
   },
   {
@@ -88,9 +88,9 @@ const research = [
     title: 'ICRA Technical Poster',
     icon: backend,
     year: '2022',
-    type: 'Top 5 Poster',
+    type: 'Top 5 proposal & poster',
     description:
-      "ERA's technical proposal was selected among the Top 5 technical posters accepted at the IEEE International Conference on Robotics and Automation (ICRA 2022).",
+      "ERA's technical proposal ranked in the Top 5, and our technical poster was accepted at the IEEE International Conference on Robotics and Automation (ICRA 2022).",
     link: 'https://drive.google.com/file/d/1X0Ad9LHDMSBFs8DCjO4SiEksCpd6uBbM/view',
   },
   {
@@ -331,7 +331,7 @@ const sponsorData = [
   {
     id: 'sponsor-7',
     name: 'DJI',
-    description: 'Host of the RoboMaster AI Challenge, where ERA finished 3rd overall in 2019 and 2022.',
+    description: 'Host of the RoboMaster AI Challenge, where ERA won Third Prize in 2019 and finished in the global top 3 in 2022.',
     link: 'https://www.dji.com/',
     logo: dji_logo,
   },
@@ -357,9 +357,9 @@ const achievements = [
     year: "2019",
     category: "Competition",
     title: "DJI RoboMaster Challenge",
-    location: "Shenzhen, China",
+    location: "Montreal, Canada",
     description:
-      "Secured Overall 3rd Position among international teams in the DJI RoboMaster Challenge.",
+      "Won Third Prize among international teams in the DJI RoboMaster AI Challenge at ICRA 2019.",
   },
   {
     year: "2019",
@@ -389,9 +389,17 @@ const achievements = [
     year: "2022",
     category: "Competition",
     title: "DJI RoboMaster AI Challenge",
-    location: "International",
+    location: "Online",
     description:
-      "Finished Overall 3rd among 40+ international teams competing in autonomous robotics.",
+      "Finished in the global top 3 of the online RoboMaster AI Challenge.",
+  },
+  {
+    year: "2024",
+    category: "Research",
+    title: "IEEE/SICE SII 2024",
+    location: "Ha Long, Vietnam",
+    description:
+      "Published a research paper at the 16th IEEE/SICE International Symposium on System Integration (SII 2024).",
   },
   {
     year: "2024",
@@ -400,14 +408,6 @@ const achievements = [
     location: "Eindhoven, Netherlands",
     description:
       "Qualified for the RoboCup MSL Ambition Challenge, becoming the first Indian team to do so.",
-  },
-  {
-    year: "2024",
-    category: "Research",
-    title: "IEEE/SICE SII 2024",
-    location: "Honolulu, USA",
-    description:
-      "Published a research paper at the 16th IEEE/SICE International Symposium on System Integration (SII 2024).",
   },
   {
     year: "2025",
@@ -424,6 +424,14 @@ const achievements = [
     location: "IIT Patna",
     description:
       "Won Gold Medal for the Eternal Robotics Problem Statement at Inter IIT Tech Meet 14.0.",
+  },
+  {
+    year: "2026",
+    category: "Competition",
+    title: "RoboCup MSL",
+    location: "Incheon, South Korea",
+    description:
+      "Qualified for the RoboCup MSL Ambition Challenge and the Technical and Scientific Challenge.",
   },
   {
     year: "2026",

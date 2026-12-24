@@ -55,7 +55,7 @@ const Hero = () => {
               <span className="blink h-2 w-2 rounded-full bg-ink" /> Live
             </span>
             <span className="flex items-center gap-2 bg-ink/85 px-3 py-2 text-chalk group-hover:text-volt">
-              Robofest Gujarat 6.0 · Level 2 prototype <Arrow className="h-3 w-3" />
+              Robofest Gujarat 6.0 · Level 2 proof of concept <Arrow className="h-3 w-3" />
             </span>
           </MotionLink>
 
