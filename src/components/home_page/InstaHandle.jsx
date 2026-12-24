@@ -35,7 +35,7 @@ const Insta = () => {
           from_name: form.name,
           to_name: 'ERA IITK', // put your name here.
           from_email: form.email,
-          to_email: 'eraiitk@gmail.com', //put your email here.
+          to_email: 'era@iitk.ac.in', //put your email here.
           message: form.message,
         },
         'yourpublickey' //paste your Public Key here. You'll get it in your profile section.
