@@ -5,7 +5,7 @@ import { research } from '../../constants';
 import { Arrow, Reveal, SectionHeading } from '../components/motion';
 
 export const researchIntro =
-  'We publish what we learn building robots: conference papers, technical posters and symposium submissions on autonomous systems, human–robot interaction, multi-agent robotics and decision-making.';
+  'We publish what we learn building robots: conference papers, technical posters and symposium submissions on autonomous systems, game strategy, multi-agent robotics and decision-making.';
 
 export const ResearchList = () => {
   const [open, setOpen] = useState(null);
