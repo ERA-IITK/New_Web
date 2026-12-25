@@ -255,14 +255,14 @@ export const PageHeader = ({ kicker, title, children, image }) => (
         <motion.img
           src={image}
           alt=""
-          fetchpriority="high"
+          fetchPriority="high"
           className="absolute inset-0 h-full w-full object-cover object-[50%_60%]"
           initial={{ opacity: 0, scale: 1.08 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 1.4, ease: easeOut }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-ink/80 via-ink/45 to-ink/85" />
-        <div className="absolute inset-0 bg-gradient-to-r from-ink/70 via-ink/20 to-transparent" />
+        <div className="absolute inset-0 bg-linear-to-b/srgb from-ink/80 via-ink/45 to-ink/85" />
+        <div className="absolute inset-0 bg-linear-to-r/srgb from-ink/70 via-ink/20 to-transparent" />
       </>
     ) : null}
     <div className="container-site relative">

@@ -64,9 +64,9 @@ async function demoBackend() {
     upload: (path, file) => post('upload', file, { 'x-path': encodeURIComponent(path), 'x-uid': uid() }),
     fileUrl: async (path) => `/__demo/file?path=${encodeURIComponent(path)}`,
     onNews: (heard) => {
-      let listening = true; // Vite 4 has no hot.off, so stop by ignoring it
-      import.meta.hot?.on('era:news', () => { if (listening) heard(); });
-      return () => { listening = false; };
+      const listen = () => heard();
+      import.meta.hot?.on('era:news', listen);
+      return () => import.meta.hot?.off('era:news', listen);
     },
     syncKaggle: (taskId) => post('sync', JSON.stringify({ task_id: taskId })),
   };

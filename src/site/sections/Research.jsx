@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { AnimatePresence, motion } from 'motion/react';
 import { research } from '../../constants';
 import { Arrow, Reveal, SectionHeading } from '../components/motion';

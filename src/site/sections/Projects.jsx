@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform } from 'motion/react';
 import { projects } from '../../constants';
 import { Arrow, Reveal, SectionHeading, SplitText } from '../components/motion';
@@ -108,7 +108,7 @@ export const ProjectAccordion = () => {
                   animate={{ scale: isActive ? 1 : 1.25, filter: isActive ? 'grayscale(0)' : 'grayscale(0.9)' }}
                   transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/30 to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t/srgb from-ink via-ink/30 to-transparent" />
                 <span
                   className={`display absolute left-4 top-4 grid h-12 w-12 place-items-center text-3xl transition-colors ${
                     isActive ? 'bg-volt text-ink' : 'bg-ink/80 text-chalk'
@@ -187,7 +187,7 @@ const StackCard = ({ project, index, total, progress }) => {
           className="absolute inset-0 h-full w-full object-cover"
           style={{ scale: imgScale }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-ink/95 via-ink/20 to-ink/10 sm:bg-gradient-to-t" />
+        <div className="absolute inset-0 bg-linear-to-b/srgb from-ink/95 via-ink/20 to-ink/10 sm:bg-linear-to-t/srgb" />
         <div className="absolute inset-x-0 top-0 flex items-end justify-between gap-6 p-6 sm:bottom-0 sm:top-auto sm:p-10">
           <div>
             <p className="label inline-block bg-volt px-2 py-1 text-ink">

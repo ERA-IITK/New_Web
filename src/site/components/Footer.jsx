@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { links, recruitUrl, showJoin, socials } from '../data/links';
 import { Arrow } from './motion';
 import goalEnd from '../assets/footer-goal-end.svg';

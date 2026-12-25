@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import logo from '../../assets/logo.png';
 import { navItems, recruitUrl, showJoin, socials } from '../data/links';
@@ -82,7 +82,7 @@ const Navbar = () => {
       >
         <nav
           className={`transition-colors duration-300 ${
-            scrolled || open ? 'bg-ink/95 backdrop-blur-sm' : 'bg-transparent'
+            scrolled || open ? 'bg-ink/95 backdrop-blur-xs' : 'bg-transparent'
           }`}
         >
           <div className="container-site flex h-16 items-center justify-between gap-6 sm:h-[72px]">
@@ -119,11 +119,11 @@ const Navbar = () => {
 
             <div className="flex items-center gap-2">
               {showJoin && (
-                <NavItem item={{ href: recruitUrl }} className="btn-line hidden !px-4 !py-2 text-chalk min-[1160px]:inline-flex">
+                <NavItem item={{ href: recruitUrl }} className="btn-line hidden px-4! py-2! text-chalk min-[1160px]:inline-flex">
                   Join
                 </NavItem>
               )}
-              <NavItem item={{ hash: 'contact' }} className="btn-volt hidden !px-4 !py-2.5 min-[1160px]:inline-flex">
+              <NavItem item={{ hash: 'contact' }} className="btn-volt hidden px-4! py-2.5! min-[1160px]:inline-flex">
                 Contact
               </NavItem>
               <button
