@@ -1,8 +1,14 @@
-Run :
-1) npm i
-2) npm run dev
-   
-Open the local host link in browser.
+# ERA IIT Kanpur website
+
+Live at https://era.sntiitk.co.in. Every push to `main` puts the site live in a minute or two.
+
+1. Install [Node.js](https://nodejs.org) 26 (22.22 or newer also works).
+2. Run `npm install`, then `npm run dev`, and open the link it prints.
+
+- [MAINTENANCE.md](MAINTENANCE.md): what can stop working, by when, and how to update the packages
+- [RECRUITMENT.md](RECRUITMENT.md): the recruitment portal
+
+The rest of this page describes the template the previous site was made from.
 
 # Portfolio Template
 
@@ -36,7 +42,7 @@ To get started with this portfolio template, follow these simple steps:
 
 ### Prerequisites
 
-Make sure you have node `16.0.0` or higher and npm `9.0.0` or higher installed.
+Make sure you have node `22.22` or higher installed (26 is best).
 
 ### Setup
 

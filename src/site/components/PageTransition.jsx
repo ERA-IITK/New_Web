@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import { motion } from 'motion/react';
 import { scrollToTarget, useLenis } from './SmoothScroll';
 import Footer from './Footer';

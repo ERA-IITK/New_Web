@@ -236,7 +236,7 @@ const HorizontalTrack = () => {
         <div className="relative">
           <motion.ol ref={trackRef} className="relative flex w-max gap-8 pl-[max(1.25rem,calc((100vw-1400px)/2+3rem))] pr-[12vw]" style={{ x }}>
             {eras.map((era, e) => [
-              <li key={era.id} ref={(el) => (eraRefs.current[e] = el)} className="w-[260px] shrink-0">
+              <li key={era.id} ref={(el) => { eraRefs.current[e] = el; }} className="w-[260px] shrink-0">
                 <EraCard era={era} />
               </li>,
               ...numbered[e].map(({ item, index }) => (

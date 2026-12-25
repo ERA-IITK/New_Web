@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { competitions } from '../data/competitions';
 import { Arrow, Reveal, SectionHeading } from '../components/motion';
 

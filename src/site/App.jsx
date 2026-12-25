@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router';
 import { AnimatePresence, MotionConfig } from 'motion/react';
 
 import SmoothScroll from './components/SmoothScroll';

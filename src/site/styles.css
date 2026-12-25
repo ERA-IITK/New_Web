@@ -1,9 +1,40 @@
+/* Tailwind 4 reads its settings from here (they were in tailwind.config.cjs). Only the new site uses it, so only
+   those files are searched for class names. */
+@import './fonts.css';
+@import 'tailwindcss' source(none);
+@source './**/*.{js,jsx}';
+@source '../main.jsx';
+@source '../../index.html';
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* As in Tailwind 3: hover styles also answer to a tap on a phone. */
+@custom-variant hover (&:hover);
+
+@theme {
+  /* Night-stadium palette: navy sky (ink), floodlit white (chalk), a real green pitch (turf)
+     and ERA blue as the accent (volt). */
+  --color-ink: #0a0f1d;
+  --color-coal: #121a2e;
+  --color-chalk: #eef3fc;
+  --color-paper: #e1e9f6;
+  --color-turf: #1d5c35;
+  --color-turf-light: #236b3f;
+  --color-turf-dark: #133f24;
+  --color-volt: #4a86ff;
+  --color-flare: #ff5a1f;
+  --color-muted: #68728a;
+
+  --font-display: 'Big Shoulders Display', Impact, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --breakpoint-xs: 26.25rem;
+  --container-site: 1400px;
+}
 
 @layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
   html {
     background: #0a0f1d;
   }
@@ -25,24 +56,29 @@
   .container-site {
     @apply mx-auto w-full max-w-site px-5 sm:px-8 lg:px-12;
   }
-  /* Condensed display headline */
+  /* Condensed display headline. line-height is written out so that text sizes such as text-6xl can still
+     change it; with @apply leading-[0.82] Tailwind 4 would keep 0.82 everywhere. */
   .display {
-    @apply font-display font-extrabold uppercase leading-[0.82] tracking-[-0.01em];
+    @apply font-display font-extrabold uppercase tracking-[-0.01em];
+    line-height: 0.82;
   }
   .label {
     @apply font-mono text-[11px] font-medium uppercase tracking-[0.14em];
   }
-  .btn {
+  .btn-volt,
+  .btn-ink,
+  .btn-line {
     @apply inline-flex items-center gap-3 px-6 py-3.5 font-mono text-xs font-semibold uppercase tracking-[0.14em] transition-colors duration-200;
   }
   .btn-volt {
-    @apply btn bg-volt text-ink hover:bg-chalk;
+    @apply bg-volt text-ink hover:bg-chalk;
   }
   .btn-ink {
-    @apply btn bg-ink text-chalk hover:bg-turf;
+    @apply bg-ink text-chalk hover:bg-turf;
   }
+  /* The ! keeps the hover colour stronger than a colour class on the button itself, such as text-chalk. */
   .btn-line {
-    @apply btn border-2 border-current hover:bg-chalk hover:text-ink;
+    @apply border-2 border-current hover:bg-chalk hover:text-ink!;
   }
 
   /* Mowed-pitch stripes */
@@ -119,7 +155,7 @@
   }
 
   .field-line {
-    @apply w-full border-0 border-b-2 border-chalk/40 bg-transparent px-0 py-3 text-lg text-chalk placeholder:text-chalk/40 outline-none transition-colors focus:border-volt;
+    @apply w-full border-0 border-b-2 border-chalk/40 bg-transparent px-0 py-3 text-lg text-chalk placeholder:text-chalk/40 outline-hidden transition-colors focus:border-volt;
   }
 }
 

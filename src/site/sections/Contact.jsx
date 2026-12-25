@@ -103,7 +103,7 @@ const Contact = () => {
           </div>
 
           <Reveal delay={0.1}>
-            <form onSubmit={onSubmit} className="space-y-6 border-2 border-chalk/30 bg-ink/70 p-6 backdrop-blur-sm sm:p-10">
+            <form onSubmit={onSubmit} className="space-y-6 border-2 border-chalk/30 bg-ink/70 p-6 backdrop-blur-xs sm:p-10">
               <p className="label flex items-center justify-between text-volt">
                 <span>Enquiry</span>
                 <span className="text-chalk/50">Name &amp; email required</span>

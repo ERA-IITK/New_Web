@@ -20,7 +20,8 @@ export function Scene({ name, cols = 56, rows = 16, fps = 14, hover = false, lab
   useEffect(() => {
     const draw = scenes[name] ?? scenes.ball;
     let t = 2.2, last = 0, raf = 0, seen = false, over = !hover;
-    const paint = () => { pre.current.textContent = draw(t, cols, rows); };
+    const el = pre.current; // kept, because the ref is already empty when a last timer fires after leaving the page
+    const paint = () => { el.textContent = draw(t, cols, rows); };
     const tick = (now) => {
       raf = requestAnimationFrame(tick);
       if (now - last < 1000 / fps) return;
@@ -59,8 +60,9 @@ export function LogoLoop({ frames }) {
   const list = useRef(frames.split('\f').map((f) => f.replace(/\n$/, '')));
   useEffect(() => {
     if (still.matches) return undefined;
+    const el = pre.current;
     let i = 0;
-    const id = setInterval(() => { if (!document.hidden && !held.current) pre.current.textContent = list.current[i = (i + 1) % list.current.length]; }, 90);
+    const id = setInterval(() => { if (!document.hidden && !held.current) el.textContent = list.current[i = (i + 1) % list.current.length]; }, 90);
     return () => clearInterval(id);
   }, []);
   return <div className="art" onPointerEnter={() => { held.current = true; }} onPointerLeave={() => { held.current = false; }} style={{ '--cols': 56 }} role="img" aria-label="ERA"><pre ref={pre} aria-hidden="true">{list.current[0]}</pre></div>;

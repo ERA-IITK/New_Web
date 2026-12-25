@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { motion, useScroll, useTransform } from 'motion/react';
 import hero2560 from '../../assets/optimized/hero-2560.jpg';
 import hero1280 from '../../assets/optimized/hero-1280.jpg';
@@ -31,7 +31,7 @@ const Hero = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 1, delay: 0 }}
-          fetchpriority="high"
+          fetchPriority="high"
         />
         {/* Floodlight flare on load */}
         <motion.div
@@ -41,7 +41,7 @@ const Hero = () => {
           animate={{ opacity: [0, 1, 0.5] }}
           transition={{ duration: 2.2, delay: 0.3, times: [0, 0.3, 1] }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-ink/70 via-transparent to-ink/90" />
+        <div className="absolute inset-0 bg-linear-to-b/srgb from-ink/70 via-transparent to-ink/90" />
 
         <motion.div className="container-site relative flex h-full flex-col justify-end pb-8 sm:pb-12" style={{ y: textY }}>
           <MotionLink
@@ -90,10 +90,10 @@ const Hero = () => {
             transition={{ delay: 0.5, duration: 0.6, ease: easeOut }}
           >
             <div className="max-w-2xl">
-              <p className="font-sans text-xl font-semibold leading-snug tracking-[-0.01em] text-chalk sm:text-2xl">
+              <p className="font-sans text-xl font-semibold leading-snug tracking-[-0.01em] text-chalk sm:text-2xl sm:leading-8">
                 India&rsquo;s <span className="text-flare">first RoboCup Middle Size League</span> team.
               </p>
-              <p className="mt-2 text-sm leading-relaxed text-chalk/75 sm:text-base">
+              <p className="mt-2 text-sm leading-relaxed text-chalk/75 sm:text-base sm:leading-6">
                 ERA (Équipe de Robotique Autonome) is IIT Kanpur&rsquo;s student team building autonomous robots,
                 from DJI RoboMaster to robot learning for manipulation.
               </p>

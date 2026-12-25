@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router';
 import { motion } from 'motion/react';
 import { sponsorData } from '../../constants';
 import { Arrow, Reveal, SectionHeading } from '../components/motion';
