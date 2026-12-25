@@ -205,6 +205,25 @@ legend { margin-bottom: 8px; padding: 0; }
 .people { min-width: 860px; font-size: 15px; }
 .admins { display: grid; gap: 14px; margin-top: 24px; }
 
+/* visitors: one bar per day */
+.visits { display: grid; gap: 24px; max-width: 960px; }
+.visits .board { max-width: 340px; margin-top: 8px; }
+.visits .hint { max-width: 72ch; }
+.chart { position: relative; height: 220px; margin: 20px 0 32px 40px; }
+.chart:focus-visible { outline-offset: 10px; }
+.tick { position: absolute; left: 0; right: 0; border-top: 1px solid var(--line); }
+.tick:first-child { border-color: var(--ink); }
+.tick span { position: absolute; right: 100%; padding-right: 8px; transform: translateY(-50%); font-size: 14px; color: var(--soft); font-variant-numeric: tabular-nums; }
+.bars { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); grid-template-rows: 100%; }
+.bars > div { grid-row: 1; display: flex; align-items: flex-end; justify-content: center; padding: 0 1px; }
+.bars i { width: 100%; max-width: 24px; min-height: 2px; background: var(--blue-ink); }
+.bars [data-at] i { background: var(--blue); }
+.chart small { position: absolute; top: calc(100% + 6px); transform: translateX(-50%); white-space: nowrap; }
+.chart small:last-of-type { left: auto !important; right: 0; transform: none; }
+.tip { position: absolute; transform: translate(-50%, -8px); padding: 6px 12px; background: var(--ink); color: #fff; font-size: 14px; line-height: 1.4; text-align: center; white-space: nowrap; pointer-events: none; }
+.tip b { font-size: 16px; }
+.tip:empty { display: none; }
+
 @media (max-width: 480px) { .pair.even { grid-template-columns: minmax(0, 1fr); } .board:not(.people) :is(td, th):first-child { width: 3.4em; } }
 @media (max-width: 860px) {
   .login { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
@@ -216,5 +235,6 @@ legend { margin-bottom: 8px; padding: 0; }
   .locked { align-content: start; }
   .queue ul { max-height: 38vh; }
   .top nav { gap: 0 18px; font-size: 15px; }
+  .tabs[aria-label=Admin] { flex-wrap: wrap; gap: 0 22px; } /* otherwise the last tabs hide off the screen */
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
