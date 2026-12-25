@@ -52,6 +52,10 @@ The form on the home page saves to Supabase. Read messages in Admin > Messages, 
 
 It used to write to a Google Sheet. That code is still in `src/site/sections/Contact.jsx`, commented out. The two `VITE_SUPABASE_...` variables must be set on GitHub before deploying, or the form cannot send.
 
+## Visitors
+
+Admin > Visitors shows how many people opened the website today, since midnight in India, and on each of the last 30 days. A browser counts once a day, so a phone and a laptop are two visitors. Only the daily totals are saved, and this portal is not counted. The number is a guide: people who block scripts are missing, and a script could add fake visits. Whoever manages the domain sees more detail in Cloudflare, under Web Analytics.
+
 ## Bug bounty
 
 1. Push the code to a public repo first. Recruits test on their own copy, not the live site.
@@ -74,7 +78,7 @@ It used to write to a Google Sheet. That code is still in `src/site/sections/Con
 
 | What | Where |
 | --- | --- |
-| Accounts, tasks, submissions, scores, feedback, Kaggle copy, contact messages | Supabase Postgres |
+| Accounts, tasks, submissions, scores, feedback, Kaggle copy, contact messages, daily visitor totals | Supabase Postgres |
 | PDF, ZIP and image files | Supabase Storage, private bucket `submissions` |
 | Code and large CAD | Links to GitHub, Drive or Onshape |
 | Predictions | Kaggle |

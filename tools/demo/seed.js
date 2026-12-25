@@ -61,5 +61,8 @@ export async function seedDemo() {
   await rpc(db, head, 'admin_judge_bug', { p_id: two, p_status: 'accepted' });
   await rpc(db, null, 'send_contact', { p_name: 'Sample Sponsor', p_email: 'sponsor@example.com', p_organization: 'Company', p_message: 'We would like to support the team. Whom should we talk to?' }, 'anon');
   await rpc(db, head, 'admin_save_news', { p: { title: 'Welcome to ERA recruitment', body: 'Start with the two mandatory tasks. They open the leaderboard.\n\nQuestions? Ask us at the lab.', is_public: true, is_pinned: true } });
+  // Invented visitor numbers, with two busy days.
+  await db.query(`insert into public.visits (day, visitors)
+    select (now() at time zone 'Asia/Kolkata')::date - i, 14 + (i * 37) % 23 + case i when 9 then 71 when 8 then 38 else 0 end from generate_series(0, 29) i`);
   return db;
 }
