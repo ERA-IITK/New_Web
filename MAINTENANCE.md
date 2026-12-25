@@ -17,6 +17,11 @@ The **Health check** (Actions tab on GitHub) tests all of the above except the I
 wrong it fails and GitHub sends an email. GitHub switches scheduled jobs off after 60 days without a commit; press
 **Enable workflow** there to start it again. By hand: `npm run health`.
 
+## Every night, by itself
+
+A Google script saves the recruitment data to Google Drive. See "Backups" in `RECRUITMENT.md`. If the Google account
+eraiitk@gmail.com is closed or changes its password, check that new files still arrive.
+
 ## Once a month
 
 GitHub (Dependabot) opens a pull request with package updates, and the **Check** workflow tests it.

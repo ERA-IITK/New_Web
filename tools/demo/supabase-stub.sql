@@ -1,7 +1,9 @@
 -- The few pieces of Supabase the migration relies on, so it can run in PGlite.
 create role anon; create role authenticated; create role service_role bypassrls;
 create schema auth; create schema storage;
-create table auth.users (id uuid primary key default gen_random_uuid(), email text unique);
+create table auth.users (id uuid primary key default gen_random_uuid(), email text unique, created_at timestamptz, updated_at timestamptz,
+  email_confirmed_at timestamptz, instance_id uuid, aud text, role text, raw_app_meta_data jsonb, raw_user_meta_data jsonb,
+  confirmation_token text, recovery_token text, email_change text, email_change_token_new text);
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
 create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);

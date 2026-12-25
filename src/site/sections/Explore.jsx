@@ -38,7 +38,7 @@ const Explore = () => (
               }}
               transition={{ type: 'spring', stiffness: 220, damping: 18 }}
             >
-              <img src={m.image} alt="" className="aspect-[4/5] w-full object-cover" />
+              <img src={m.image} alt="" loading="lazy" className="aspect-[4/5] w-full object-cover" />
               <p className="display px-1 py-1 text-center text-lg leading-none text-ink">{m.name.split(' ')[0]}</p>
             </motion.div>
           );
@@ -106,7 +106,7 @@ const Explore = () => (
             transition={{ type: 'spring', stiffness: 260, damping: 20, delay: i * 0.04 }}
           >
             <span className="grid h-12 w-12 shrink-0 place-items-center bg-ink">
-              <img src={l.icon} alt="" className="h-7 w-7 object-contain" />
+              <img src={l.icon} alt="" loading="lazy" className="h-7 w-7 object-contain" />
             </span>
             <span className="min-w-0">
               <span className="label block text-ink/60">Module {String(i + 1).padStart(2, '0')}</span>
