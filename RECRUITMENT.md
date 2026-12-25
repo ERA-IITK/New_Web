@@ -56,6 +56,31 @@ It used to write to a Google Sheet. That code is still in `src/site/sections/Con
 
 Admin > Visitors shows how many people opened the website today, since midnight in India, and on each of the last 30 days. A browser counts once a day, so a phone and a laptop are two visitors. Only the daily totals are saved, and this portal is not counted. The number is a guide: people who block scripts are missing, and a script could add fake visits. Whoever manages the domain sees more detail in Cloudflare, under Web Analytics.
 
+## Backups
+
+A small script in the team's Google account (eraiitk@gmail.com) saves everything to Google Drive every night between 3 and 4 am. It runs on Google's servers, so no computer has to be on. The Drive folder *ERA website backups* holds:
+
+- `era-backup <date>.json`: all accounts, tasks, submissions, scores and messages. The newest 30 are kept.
+- `submissions/`: every uploaded file, copied once and never removed, even if it is deleted in the portal.
+
+If a run fails, Google emails that account. Open the folder now and then and check that the newest date is right. It holds personal details, so do not share it.
+
+**Set it up once:**
+
+1. Run `supabase/migrations/20261225200000_backup.sql`, then `npx supabase functions deploy backup`.
+2. Signed in as eraiitk@gmail.com, open script.google.com and make a new project. In Project Settings tick *Show "appsscript.json"*. Paste in `tools/backup/Code.gs` and `tools/backup/appsscript.json`.
+3. Run `setUp` and allow access. It can only see Drive files it made itself. The log shows a password.
+4. In Supabase open Edge Functions > Secrets and add it as `BACKUP_PASSWORD`. It opens the backup and nothing else.
+5. Run `backUp` and look in Drive.
+
+To change the password, delete `PASSWORD` in the script's Project Settings and repeat steps 3 and 4.
+
+**Put a backup back:** this replaces what is in the tables. Use a Supabase project that has all the migrations.
+
+1. Download the `.json` file and run `node tools/backup/restore.js "era-backup 2027-01-05 03.12.json" > restore.sql`.
+2. Run `restore.sql` in the SQL editor.
+3. Download the folder `submissions` from Drive, unzip it, and drag the folders inside it into Storage > submissions.
+
 ## Bug bounty
 
 1. Push the code to a public repo first. Recruits test on their own copy, not the live site.
@@ -83,7 +108,7 @@ Admin > Visitors shows how many people opened the website today, since midnight 
 | Code and large CAD | Links to GitHub, Drive or Onshape |
 | Predictions | Kaggle |
 
-The free plan holds 500 MB of database and 1 GB of files, and pauses a project after a week without activity. Open the dashboard before recruitment starts and download the CSV when it ends.
+The free plan holds 500 MB of database and 1 GB of files, makes no backups of its own (see Backups), and pauses a project after a week without activity. Open the dashboard before recruitment starts and download the CSV when it ends.
 
 ## Code
 

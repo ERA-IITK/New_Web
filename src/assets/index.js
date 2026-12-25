@@ -63,14 +63,17 @@ import mlcv from './learning/mlcv.png';
 // import microverse from './company/microverse.png';
 
 // Sponsors
-import iitk_logo from './sponsors/iitk_logo.png';
+// BACKUP: import iitk_logo from './sponsors/iitk_logo.png';
+import iitk_logo from './optimized/iitk_logo.webp'; // same logo, smaller file
 import noccarc_logo from './sponsors/noccarc_logo.png';
 import ansys_logo from './sponsors/ansys_logo.png';
 import ieee_logo from './sponsors/ieee_logo.png';
-import aws_logo from './sponsors/aws_logo.png';
+// BACKUP: import aws_logo from './sponsors/aws_logo.png';
+import aws_logo from './optimized/aws_logo.webp'; // same logo, smaller file
 import nvidia_logo from './sponsors/nvidia_logo.png';
 import dji_logo from './sponsors/dji_logo.png';
-import hyundai_logo from './sponsors/hyundai_logo.png';
+// BACKUP: import hyundai_logo from './sponsors/hyundai_logo.png';
+import hyundai_logo from './optimized/hyundai_logo.webp'; // same logo, smaller file
 
 export {
   // Hero

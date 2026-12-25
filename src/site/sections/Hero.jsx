@@ -1,8 +1,11 @@
 import { useRef } from 'react';
 import { Link } from 'react-router';
 import { motion, useScroll, useTransform } from 'motion/react';
-import hero2560 from '../../assets/optimized/hero-2560.jpg';
-import hero1280 from '../../assets/optimized/hero-1280.jpg';
+import hero2560 from '../../assets/optimized/hero-2560.webp';
+import hero1280 from '../../assets/optimized/hero-1280.webp';
+// BACKUP: the same photo as JPG, about 1.7 times the size.
+// import hero2560 from '../../assets/optimized/hero-2560.jpg';
+// import hero1280 from '../../assets/optimized/hero-1280.jpg';
 import { Arrow, SplitText, easeOut } from '../components/motion';
 import { SnowBank } from '../components/Snow';
 import { snow } from '../data/links';

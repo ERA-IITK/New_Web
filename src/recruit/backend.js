@@ -8,7 +8,8 @@ export const isDemo = import.meta.env.DEV && !url;
 export const isConfigured = Boolean(url && key) || isDemo;
 
 const plain = (message) => {
-  if (/failed to fetch|networkerror|load failed/i.test(message)) return 'No connection. Check your internet and try again.';
+  if (/timed out/i.test(message)) return 'This is taking too long. Check your internet and try again.';
+  if (/failed to fetch|networkerror|load failed|imported module|importing a module/i.test(message)) return 'No connection. Check your internet and try again.';
   if (/token has expired or is invalid/i.test(message)) return 'That code is wrong or has expired. Ask for a new one.';
   if (/rate limit|only request this after/i.test(message)) return 'Too many codes requested. Wait a minute and try again.';
   if (/database error saving new user/i.test(message)) return 'Recruitment is not open yet.'; // refused by require_iitk_email
@@ -20,12 +21,29 @@ const check = ({ data, error }) => {
   return data;
 };
 
+// Without a limit, a connection that hangs would leave the page waiting for minutes.
+const limited = (input, init = {}) => {
+  const address = String(input.url ?? input);
+  const upload = init.method === 'POST' && address.includes('/storage/v1/object/submissions/');
+  const renewal = address.includes('grant_type=refresh_token'); // tried again by itself, so a short limit recovers sooner
+  const seconds = upload ? 300 : renewal ? 8 : address.includes('/functions/v1/') ? 60 : 20; // 10 MB takes a while on a slow phone
+  const stop = new AbortController();
+  init.signal?.addEventListener('abort', () => stop.abort(init.signal.reason));
+  setTimeout(() => stop.abort(new Error('Request timed out')), seconds * 1000); // does nothing once the answer is in
+  return fetch(input, { ...init, signal: stop.signal });
+};
+
 async function supabaseBackend() {
   const { createClient } = await import('@supabase/supabase-js');
-  const sb = createClient(url, key);
+  const sb = createClient(url, key, { global: { fetch: limited } });
   const bucket = sb.storage.from('submissions');
   return {
-    signedIn: async () => Boolean((await sb.auth.getSession()).data.session),
+    signedIn: async () => {
+      sb.auth.lastRefreshFailure = null; // the library repeats a failed renewal's answer for a minute, so "Try again" would do nothing
+      const { data, error } = await sb.auth.getSession();
+      if (error?.name === 'AuthRetryableFetchError') throw new Error(plain(error.message)); // no connection is not signed out
+      return Boolean(data.session);
+    },
     sendCode: async (email) => check(await sb.auth.signInWithOtp({ email })),
     verify: async (email, token) => check(await sb.auth.verifyOtp({ email, token, type: 'email' })),
     signOut: () => sb.auth.signOut({ scope: 'local' }),
@@ -73,5 +91,8 @@ async function demoBackend() {
 }
 
 let ready;
-export const backend = () => (ready ??= isDemo ? demoBackend() : supabaseBackend());
+export const backend = () => (ready ??= (isDemo ? demoBackend() : supabaseBackend()).catch((e) => {
+  ready = undefined; // so that "Try again" really tries again
+  throw new Error(plain(e.message));
+}));
 export const rpc = async (name, args) => (await backend()).rpc(name, args);
