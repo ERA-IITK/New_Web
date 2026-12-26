@@ -1,10 +1,9 @@
 import React, { useState } from 'react';
-import { backend, rpc } from '../backend';
+import { backend, extension, rpc, TYPES } from '../backend';
 import { cache, isPast, kaggleUrl, kaggleUser, statusOf, useAction, usePortal, when } from '../lib';
-import { Button, Field, Problem, Prose, Scene } from '../ui';
+import { Button, Field, FileButton, Problem, Prose, Scene } from '../ui';
 
 const MB = 1024 * 1024;
-const TYPES = { pdf: 'application/pdf', zip: 'application/zip', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg' };
 
 export default function Task({ id }) {
   const { tasks } = usePortal();
@@ -34,7 +33,7 @@ export default function Task({ id }) {
 }
 
 function Submit({ task }) {
-  const { me, refresh, say } = usePortal();
+  const { refresh, say } = usePortal();
   const draftKey = `era:draft:${task.id}`;
   const [draft, setDraft] = useState(() => cache.get(draftKey) ?? { link: '', note: '' });
   const [file, setFile] = useState(null);
@@ -43,12 +42,13 @@ function Submit({ task }) {
   const send = useAction(async () => {
     let path = null;
     if (file) {
-      const ext = file.name.split('.').pop().toLowerCase();
-      if (!TYPES[ext]) throw new Error('Files must be PDF, ZIP, PNG or JPG.');
+      if (!Object.hasOwn(TYPES, extension(file.name))) throw new Error('Files must be PDF, ZIP, PNG or JPG.');
       if (file.size > 10 * MB) throw new Error('That file is over 10 MB. Put it on Drive and paste the link instead.');
-      path = `${me.id}/${task.id}/${Date.now()}.${ext}`;
-      // Windows reports ZIPs under several names, so the type comes from the extension.
-      await (await backend()).upload(path, new File([file], file.name, { type: TYPES[ext] }));
+      if (!file.size) throw new Error('That file is empty.');
+      // Before Drive, kept as a backup:
+      // path = `${me.id}/${task.id}/${Date.now()}.${ext}`;
+      // await (await backend()).upload(path, new File([file], file.name, { type: TYPES[ext] }));
+      path = await (await backend()).upload(task.id, file);
     }
     await rpc('submit_task', { p_task: task.id, p_link: draft.link, p_note: draft.note, p_file_path: path, p_file_name: file?.name ?? null });
     cache.set(draftKey, null);
@@ -125,7 +125,6 @@ function Kaggle({ task }) {
 }
 
 function Attempts({ task }) {
-  const open = async (path) => { const w = window.open('', '_blank'); w.location = await (await backend()).fileUrl(path); };
   return (
     <section className="attempts">
       <h2>Your attempts</h2>
@@ -134,7 +133,7 @@ function Attempts({ task }) {
           <li key={a.attempt}>
             <p><b>{when(a.created_at)}</b> {a.status === 'reviewed' ? `Scored ${a.score} of ${task.max_points}` : a.status === 'returned' ? 'Sent back' : 'Waiting for review'}</p>
             {a.link && <p><a href={a.link} target="_blank" rel="noreferrer">{a.link}</a></p>}
-            {a.file_path && <p><button type="button" className="plain" onClick={() => open(a.file_path)}>{a.file_name}</button></p>}
+            {a.file_path && <FileButton path={a.file_path} name={a.file_name} />}
             {a.note && <p className="quote">{a.note}</p>}
             {a.feedback && <div className="feedback"><b>Feedback</b><Prose text={a.feedback} /></div>}
           </li>

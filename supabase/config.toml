@@ -8,6 +8,10 @@ verify_jwt = false
 # The function checks its own password.
 verify_jwt = false
 
+[functions.files]
+# The function checks who is signed in itself.
+verify_jwt = false
+
 [auth.email]
 otp_length = 6 # the sign-in form takes six digits
 

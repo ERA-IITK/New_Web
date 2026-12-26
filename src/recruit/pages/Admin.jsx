@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { backend, rpc } from '../backend';
 import { kaggleSlug, kaggleUrl, localTime, useAction, useCached, usePortal, when } from '../lib';
-import { Button, Field, Problem, Scene } from '../ui';
+import { Button, Field, FileButton, Problem, Scene } from '../ui';
 import { scenes } from '../ascii';
 import AdminNews from './AdminNews';
 import AdminMessages from './AdminMessages';
@@ -98,12 +98,11 @@ function Reviewer({ sub, task, person, onDone }) {
   useEffect(() => {
     if (sub.attempt > 1) rpc('admin_attempts', { p_user: sub.user_id, p_task: sub.task_id }).then((a) => setOlder(a.filter((x) => x.id !== sub.id)), () => {});
   }, [sub]);
-  const open = async (path) => { const w = window.open('', '_blank'); w.location = await (await backend()).fileUrl(path); };
   const valid = score !== '' && Number(score) >= 0 && Number(score) <= task.max_points;
   const Work = ({ s }) => (
     <>
       {s.link && <p><a href={s.link} target="_blank" rel="noreferrer">{s.link}</a></p>}
-      {s.file_path && <p><button type="button" className="plain" onClick={() => open(s.file_path)}>{s.file_name}</button></p>}
+      {s.file_path && <FileButton path={s.file_path} name={s.file_name} />}
       {s.note && <p className="quote">{s.note}</p>}
     </>
   );

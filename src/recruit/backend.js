@@ -16,6 +16,8 @@ const plain = (message) => {
   if (/edge function/i.test(message)) return 'Could not check Kaggle just now. We try again every 10 minutes.';
   return message;
 };
+export const TYPES = { pdf: 'application/pdf', zip: 'application/zip', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg' };
+export const extension = (name) => name.split('.').pop().toLowerCase();
 const check = ({ data, error }) => {
   if (error) throw Object.assign(new Error(plain(error.message)), { code: error.code });
   return data;
@@ -24,9 +26,10 @@ const check = ({ data, error }) => {
 // Without a limit, a connection that hangs would leave the page waiting for minutes.
 const limited = (input, init = {}) => {
   const address = String(input.url ?? input);
-  const upload = init.method === 'POST' && address.includes('/storage/v1/object/submissions/');
+  // const upload = init.method === 'POST' && address.includes('/storage/v1/object/submissions/'); // before Drive, kept as a backup
+  const file = address.includes('/upload/drive/') || (address.endsWith('/functions/v1/files') && String(init.body).startsWith('{"open"'));
   const renewal = address.includes('grant_type=refresh_token'); // tried again by itself, so a short limit recovers sooner
-  const seconds = upload ? 300 : renewal ? 8 : address.includes('/functions/v1/') ? 60 : 20; // 10 MB takes a while on a slow phone
+  const seconds = file ? 300 : renewal ? 8 : address.includes('/functions/v1/') ? 60 : 20; // 10 MB takes a while on a slow phone
   const stop = new AbortController();
   init.signal?.addEventListener('abort', () => stop.abort(init.signal.reason));
   setTimeout(() => stop.abort(new Error('Request timed out')), seconds * 1000); // does nothing once the answer is in
@@ -36,7 +39,14 @@ const limited = (input, init = {}) => {
 async function supabaseBackend() {
   const { createClient } = await import('@supabase/supabase-js');
   const sb = createClient(url, key, { global: { fetch: limited } });
-  const bucket = sb.storage.from('submissions');
+  // const bucket = sb.storage.from('submissions'); // before Drive, kept as a backup
+  const files = async (body) => {
+    const { data, error } = await sb.functions.invoke('files', { body });
+    if (!error) return data;
+    const said = await error.context?.json?.().catch(() => null); // the function's own words
+    const reason = plain(String(error.context?.message ?? '')); // or why it was never reached
+    throw new Error(said?.error ?? (/internet/.test(reason) ? reason : 'Files cannot be reached right now. Try again in a minute, or paste a link instead.'));
+  };
   return {
     signedIn: async () => {
       sb.auth.lastRefreshFailure = null; // the library repeats a failed renewal's answer for a minute, so "Try again" would do nothing
@@ -48,8 +58,21 @@ async function supabaseBackend() {
     verify: async (email, token) => check(await sb.auth.verifyOtp({ email, token, type: 'email' })),
     signOut: () => sb.auth.signOut({ scope: 'local' }),
     rpc: async (name, args) => check(await sb.rpc(name, args)),
-    upload: async (path, file) => check(await bucket.upload(path, file, { contentType: file.type })),
-    fileUrl: async (path) => check(await bucket.createSignedUrl(path, 300)).signedUrl,
+    // Before Drive, kept as a backup:
+    // upload: async (path, file) => check(await bucket.upload(path, file, { contentType: file.type })),
+    // fileUrl: async (path) => check(await bucket.createSignedUrl(path, 300)).signedUrl,
+    /** Sends a file straight to the team's Google Drive and returns its path, for submit_task. */
+    upload: async (task, file) => {
+      const { path, url: to } = await files({ start: { task, name: file.name, size: file.size } });
+      // Windows reports ZIPs under several names, so the type comes from the extension.
+      const sent = await limited(to, { method: 'PUT', body: new Blob([file], { type: TYPES[extension(file.name)] }) })
+        .catch((e) => { throw new Error(plain(e.message)); });
+      if (!sent.ok) throw new Error('Google Drive did not take the file. Try again, or paste a link instead.');
+      await files({ finish: { path, id: (await sent.json()).id } });
+      return path;
+    },
+    /** An address in this browser that shows the file. */
+    fileUrl: async (path) => URL.createObjectURL(new Blob([await files({ open: path })], { type: TYPES[extension(path)] })),
     /** Calls back when announcements change, and after a lost connection comes back. Returns a stop function. */
     onNews: (heard) => {
       let joined = false;
@@ -79,7 +102,7 @@ async function demoBackend() {
     verify: async (email) => localStorage.setItem('era-demo-uid', await post('login', JSON.stringify({ email }))),
     signOut: async () => localStorage.removeItem('era-demo-uid'),
     rpc: (name, args = {}) => post('rpc', JSON.stringify({ uid: uid(), name, args })),
-    upload: (path, file) => post('upload', file, { 'x-path': encodeURIComponent(path), 'x-uid': uid() }),
+    upload: (task, file) => post('upload', file, { 'x-task': task, 'x-ext': extension(file.name), 'content-type': TYPES[extension(file.name)], 'x-uid': uid() }),
     fileUrl: async (path) => `/__demo/file?path=${encodeURIComponent(path)}`,
     onNews: (heard) => {
       const listen = () => heard();
