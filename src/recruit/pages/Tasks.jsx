@@ -2,6 +2,7 @@ import React from 'react';
 import { useBounty } from '../bounty';
 import { statusOf, unreadNews, usePortal, when } from '../lib';
 import { Scene } from '../ui';
+import Film from '../Film';
 
 export default function Tasks() {
   const { me, tasks, unlocked, news, bounty } = usePortal();
@@ -48,6 +49,7 @@ export default function Tasks() {
           </li>
         ))}
       </ul>
+      <Film name="block" />
     </main>
   );
 }

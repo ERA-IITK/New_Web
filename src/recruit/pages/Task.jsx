@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { backend, extension, rpc, TYPES } from '../backend';
 import { cache, isPast, kaggleUrl, kaggleUser, statusOf, useAction, usePortal, when } from '../lib';
 import { Button, Field, FileButton, Problem, Prose, Scene } from '../ui';
+import Film from '../Film';
 
 const MB = 1024 * 1024;
 
@@ -28,6 +29,7 @@ export default function Task({ id }) {
         {task.kind === 'kaggle' ? <Kaggle task={task} /> : closed ? <p>Submissions for this task are closed.</p> : <Submit task={task} />}
       </aside>
       {task.attempts && <Attempts task={task} />}
+      <Film name="happen" />
     </main>
   );
 }

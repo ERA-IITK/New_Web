@@ -3,6 +3,8 @@ import { backend, isDemo, rpc } from '../backend';
 import { useAction } from '../lib';
 import { Button, LogoLoop, Problem, Scene } from '../ui';
 import { NewsItem } from './News';
+import Film from '../Film';
+import { filmOfTheVisit, FILMS } from '../films';
 import frames from '../art/logo-loop.txt?raw';
 
 export default function Login({ onDone }) {
@@ -11,6 +13,7 @@ export default function Login({ onDone }) {
   const [code, setCode] = useState('');
   const [wait, setWait] = useState(0);
   const [news, setNews] = useState([]);
+  const film = filmOfTheVisit();
   const [closed, setClosed] = useState(false);
   const codeBox = useRef();
   // People type either "asha" or "asha@iitk.ac.in". Keep what they type and read it here.
@@ -48,7 +51,10 @@ export default function Login({ onDone }) {
     if (v.length === 6 && !verify.busy) verify.run(v);
   };
 
+  useEffect(() => () => scrollTo(0, 0), []); // someone may have scrolled down to the film before signing in
+
   return (
+    <>
     <main className="login">
       <div className="login-art">
         <Scene name="ball" cols={76} rows={38} fps={20} label="A football turning, drawn in text characters" />
@@ -86,7 +92,10 @@ export default function Login({ onDone }) {
           </form>
         )}
         {news.length > 0 && <section className="login-news" aria-label="Announcements">{news.map((n) => <details key={n.id}><summary>{n.title}</summary><NewsItem item={n} /></details>)}</section>}
+        <button type="button" className="plain" onClick={() => document.getElementById('film').scrollIntoView()}>Watch our {Math.round(FILMS[film].length)}-second film</button>
       </div>
     </main>
+    <Film name={film} />
+    </>
   );
 }

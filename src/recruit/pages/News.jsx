@@ -1,16 +1,20 @@
 import React, { useEffect } from 'react';
 import { markNewsRead, usePortal, when } from '../lib';
 import { Prose } from '../ui';
+import Film from '../Film';
 
 export default function News() {
   const { news } = usePortal();
   useEffect(() => { markNewsRead(news); }, [news]);
   return (
+    <>
     <main className="page narrow">
       <h1>News</h1>
       {news.length === 0 && <p>No announcements yet.</p>}
       {news.map((n) => <NewsItem key={n.id} item={n} />)}
     </main>
+    <Film name="caps" />
+    </>
   );
 }
 

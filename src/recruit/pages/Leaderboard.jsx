@@ -2,11 +2,12 @@ import React from 'react';
 import { rpc } from '../backend';
 import { kaggleUrl, useCached, usePortal, when } from '../lib';
 import { Art, Problem } from '../ui';
+import Film from '../Film';
 import robot from '../art/robomaster-small.txt?raw';
 
 export default function Leaderboard({ task: id }) {
   const { tasks, unlocked, me } = usePortal();
-  if (!unlocked && !me.is_admin) return <Locked left={tasks.filter((t) => t.is_mandatory && !t.done)} />;
+  if (!unlocked && !me.is_admin) return <><Locked left={tasks.filter((t) => t.is_mandatory && !t.done)} /><Film name="loser" /></>;
   const task = tasks.find((t) => t.id === id);
   return (
     <main className="page">
@@ -16,6 +17,7 @@ export default function Leaderboard({ task: id }) {
         {tasks.map((t) => <a key={t.id} href={`#/leaderboard/${t.id}`} aria-current={t === task ? 'page' : undefined}>{t.domain}</a>)}
       </nav>
       <Board key={id} task={task} tasks={tasks} />
+      <Film name="loser" />
     </main>
   );
 }

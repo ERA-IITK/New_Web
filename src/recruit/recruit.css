@@ -105,6 +105,24 @@ form { display: grid; gap: 20px; justify-items: start; }
 .suffixed > span { padding: 12px 14px 12px 0; color: var(--soft); }
 .code { font: 600 28px/1 var(--mono) !important; letter-spacing: .35em; max-width: 250px; }
 
+/* the short film, with the song beside it in YouTube's own player. 200 by 200 pixels is the smallest size YouTube allows. */
+.film { display: grid; grid-template-columns: auto minmax(0, 520px); justify-content: center; align-items: center; gap: 32px clamp(28px, 6vw, 88px); padding: clamp(24px, 4vw, 48px) clamp(16px, 4vw, 56px); background: var(--ink); color: #fff; }
+.page > .film { grid-column: 1 / -1; }
+.film-screen { position: relative; display: block; height: min(82vh, 640px); aspect-ratio: 9 / 16; padding: 0; border: 0; background: #000; cursor: pointer; }
+.film-screen :is(video, img) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.film-play { position: absolute; inset: 0; margin: auto; width: 80px; height: 80px; display: grid; place-items: center; background: var(--blue); color: var(--ink); transition: background .15s; }
+.film-screen:hover .film-play { background: #fff; }
+.film-play svg { width: 38px; margin-left: 4px; }
+.film-text { display: grid; gap: 14px; justify-items: start; }
+.film-text h2 { font-size: clamp(30px, 4vw, 44px); }
+.film-song { position: relative; width: 260px; height: 204px; margin-top: 6px; border: 2px solid #55555c; }
+.film-song > * { position: absolute; inset: 0; }
+.film-song > p { display: grid; place-items: center; font-size: 14px; color: #a9a9b2; }
+.film .plain { padding: 0; }
+.film small { color: #a9a9b2; }
+.film a, .film .plain { color: inherit; }
+.film :focus-visible { outline-color: var(--blue); }
+
 /* tasks: a plate fills with the team blue once its task is done */
 .lead { display: grid; gap: 10px; }
 .plates { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 2px; background: var(--ink); border: 2px solid var(--ink); }
@@ -231,7 +249,12 @@ legend { margin-bottom: 8px; padding: 0; }
   .login-art .art { width: min(78vw, 36vh); }
   .login-form { align-self: start; width: 100%; margin: 0 auto; }
   .login-logo { width: 150px; margin: 0; }
-  .task, .locked, .review { grid-template-columns: minmax(0, 1fr); }
+  .task, .locked, .review, .film { grid-template-columns: minmax(0, 1fr); }
+  /* film and song box must fit on one screen: the song may only play while its box can be seen */
+  .film { gap: 14px; justify-items: center; text-align: center; }
+  .film-text { display: contents; }
+  .film-text > :is(h2, h2 + p) { order: -1; }
+  .film-screen { height: min(56vh, 480px); height: min(56svh, 480px); }
   .locked { align-content: start; }
   .queue ul { max-height: 38vh; }
   .top nav { gap: 0 18px; font-size: 15px; }

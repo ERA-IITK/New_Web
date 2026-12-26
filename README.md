@@ -8,6 +8,19 @@ Live at https://era.sntiitk.co.in. Every push to `main` puts the site live in a 
 - [MAINTENANCE.md](MAINTENANCE.md): what can stop working, by when, and how to update the packages
 - [RECRUITMENT.md](RECRUITMENT.md): the recruitment portal
 
+## Credits
+
+The short films on the recruitment pages (`src/assets/film`, listed in `src/recruit/films.js`) are ERA's own work, with our
+own sound effects. The songs belong to their owners and are not in this repository: the pages play them from YouTube's
+official player.
+
+| Film | Song |
+|---|---|
+| `one-block.mp4` | [The End of the World, Sienna Spiro](https://www.youtube.com/watch?v=_e2zsZGYQ_g) |
+| `all-caps.mp4` | [All Caps, Madvillain](https://www.youtube.com/watch?v=gSJeHDlhYls) |
+| `let-it-happen.mp4` | [Let It Happen, Tame Impala](https://www.youtube.com/watch?v=pFptt7Cargc) |
+| `loser.mp4` | [Loser, Tame Impala](https://www.youtube.com/watch?v=MX7FSAnRPug) |
+
 The rest of this page describes the template the previous site was made from.
 
 # Portfolio Template
