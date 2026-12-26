@@ -1,5 +1,7 @@
-// Nightly backup of the recruitment portal into Google Drive. Runs on Google's servers (script.google.com), so no
-// computer has to be on. It can only see Drive files it made itself. Set-up steps: RECRUITMENT.md, "Backups".
+// 1. Nightly backup of the recruitment portal into Google Drive.
+// 2. Lets the portal keep the files recruits hand in here too (doPost).
+// Runs on Google's servers (script.google.com), so no computer has to be on. It can only see Drive files it made itself.
+// Set-up steps: RECRUITMENT.md, "Backups" and "Submitted files".
 const ADDRESS = 'https://zkybcvyoggrjsyabqtej.supabase.co/functions/v1/backup';
 const KEEP = 30; // copies of the data. Uploaded files are copied once and never removed
 const WORK_MINUTES = 4.5; // Google stops a run after 6
@@ -12,6 +14,41 @@ function setUp() {
   removeTriggers('backUp');
   ScriptApp.newTrigger('backUp').timeBased().everyDays(1).atHour(3).create();
   console.log('BACKUP_PASSWORD for Supabase: ' + saved.getProperty('PASSWORD'));
+}
+
+/**
+ * The portal's server asks here for a short pass to this Drive (supabase/functions/files). The pass works for about an
+ * hour at most and, like this script, only sees files the script or the portal made. Without the password: nothing.
+ */
+function doPost(e) {
+  const answer = (body) => ContentService.createTextOutput(JSON.stringify(body)).setMimeType(ContentService.MimeType.JSON);
+  const password = PropertiesService.getScriptProperties().getProperty('PASSWORD');
+  let given;
+  try { given = JSON.parse(e.postData.contents).password; } catch (_) { /* not from the portal */ }
+  if (!password || given !== password) return answer({ error: 'Wrong password' });
+  return answer({ token: ScriptApp.getOAuthToken(), folder: uploadFolder() });
+}
+
+/** Where the files go. Remembered by its id, so it can be renamed or moved in Drive. Made again if someone deletes it. */
+function uploadFolder() {
+  const saved = PropertiesService.getScriptProperties();
+  const lock = LockService.getUserLock(); // not the backup's lock, which can be held for minutes
+  lock.waitLock(20000);
+  try {
+    const id = saved.getProperty('UPLOADS');
+    const found = id && UrlFetchApp.fetch(`https://www.googleapis.com/drive/v3/files/${id}?fields=trashed`, {
+      headers: { authorization: 'Bearer ' + ScriptApp.getOAuthToken() }, muteHttpExceptions: true,
+    });
+    if (found && found.getResponseCode() !== 404 && !/"trashed": *true/.test(found.getContentText())) return id;
+    const made = JSON.parse(request('https://www.googleapis.com/drive/v3/files?fields=id', {
+      method: 'post', contentType: 'application/json', payload: JSON.stringify({ name: 'ERA recruit submissions', mimeType: FOLDER }),
+      headers: { authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+    }).getContentText()).id;
+    saved.setProperty('UPLOADS', made);
+    return made;
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 /** Every night between 3 and 4 am. To test, run it by hand. */

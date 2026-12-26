@@ -63,14 +63,10 @@ test('submissions are checked', async () => {
   await db.query('update public.tasks set deadline = null where id = 1');
 });
 
-test('storage: own folder only, admin reads all', async () => {
+test('storage: nothing new goes into Supabase, files are in Drive (tests/files.test.js)', async () => {
   const put = (u, name) => as(db, u, (tx) => tx.query("insert into storage.objects (bucket_id, name) values ('submissions', $1)", [name]));
-  const see = async (u) => (await as(db, u, (tx) => tx.query('select name from storage.objects'))).rows.length;
-  await put(ravi, `${ravi}/1/a.pdf`);
-  await assert.rejects(put(asha, `${ravi}/1/b.pdf`), /row-level security/);
-  assert.deepEqual([await see(ravi), await see(asha), await see(admin)], [1, 0, 1]);
-  await rpc(db, ravi, 'submit_task', { p_task: 1, p_file_path: `${ravi}/1/a.pdf`, p_file_name: 'a.pdf' });
-  await assert.rejects(rpc(db, asha, 'submit_task', { p_task: 1, p_file_path: `${ravi}/1/a.pdf`, p_file_name: 'a.pdf' }), /did not upload/);
+  for (const u of [asha, ravi, admin]) await assert.rejects(put(u, `${u}/1/a.pdf`), /row-level security/);
+  await rpc(db, ravi, 'submit_task', { p_task: 1, p_link: 'https://github.com/x/y' });
 });
 
 test('leaderboard opens only when every mandatory task is done', async () => {

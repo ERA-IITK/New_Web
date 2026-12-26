@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { scenes } from './ascii';
+import { backend } from './backend';
+import { useAction } from './lib';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -77,6 +79,27 @@ export function Button({ busy, children, quiet, ...rest }) {
 }
 
 export const Problem = ({ children }) => (children ? <p className="problem" role="alert">{children}</p> : null);
+
+/** Opens a handed-in file. PDFs and pictures get their own tab, ZIPs are downloaded. */
+export function FileButton({ path, name }) {
+  const open = useAction(async () => {
+    const tab = /\.zip$/i.test(path) ? null : window.open('', '_blank'); // now, because browsers block a tab that opens later
+    try {
+      const url = await (await backend()).fileUrl(path);
+      if (tab) tab.location = url;
+      else Object.assign(document.createElement('a'), { href: url, download: name }).click();
+    } catch (e) {
+      tab?.close();
+      throw e;
+    }
+  });
+  return (
+    <>
+      <p><button type="button" className="plain" disabled={open.busy} onClick={open.run}>{open.busy ? `Opening ${name}` : name}</button></p>
+      <Problem>{open.error}</Problem>
+    </>
+  );
+}
 
 /** Paragraphs, "- " lists, `code` and links. Everything stays text, never HTML. */
 export function Prose({ text }) {

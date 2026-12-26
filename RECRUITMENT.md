@@ -61,7 +61,6 @@ Admin > Visitors shows how many people opened the website today, since midnight 
 A small script in the team's Google account (eraiitk@gmail.com) saves everything to Google Drive every night between 3 and 4 am. It runs on Google's servers, so no computer has to be on. The Drive folder *ERA website backups* holds:
 
 - `era-backup <date>.json`: all accounts, tasks, submissions, scores and messages. The newest 30 are kept.
-- `submissions/`: every uploaded file, copied once and never removed, even if it is deleted in the portal.
 
 If a run fails, Google emails that account. Open the folder now and then and check that the newest date is right. It holds personal details, so do not share it.
 
@@ -73,13 +72,32 @@ If a run fails, Google emails that account. Open the folder now and then and che
 4. In Supabase open Edge Functions > Secrets and add it as `BACKUP_PASSWORD`. It opens the backup and nothing else.
 5. Run `backUp` and look in Drive.
 
-To change the password, delete `PASSWORD` in the script's Project Settings and repeat steps 3 and 4.
+To change the password, delete `PASSWORD` in the script's Project Settings and repeat steps 3 and 4. Submitted files use the same password.
 
 **Put a backup back:** this replaces what is in the tables. Use a Supabase project that has all the migrations.
 
 1. Download the `.json` file and run `node tools/backup/restore.js "era-backup 2027-01-05 03.12.json" > restore.sql`.
 2. Run `restore.sql` in the SQL editor.
-3. Download the folder `submissions` from Drive, unzip it, and drag the folders inside it into Storage > submissions.
+
+Submitted files stay in Drive and open again by themselves, as long as that project is also connected to Drive (see Submitted files).
+
+## Submitted files
+
+Files recruits hand in go from their browser straight to the Drive folder *ERA recruit submissions* in eraiitk@gmail.com, named `username - domain - file name`. Supabase only remembers which file belongs to whom. Open them from Admin > Review; nobody needs the Google password for that.
+
+- **This is the only copy.** Do not delete or edit anything in that folder during recruitment. Moving or renaming the folder is fine.
+- The space is whatever that Google account has left.
+- If uploads stop working, recruits are told to paste a link instead. The reason is in Supabase > Edge Functions > files > Logs.
+
+**Set it up once,** after the backup above:
+
+1. Run `supabase/migrations/20261226100000_drive_uploads.sql`, then `npx supabase functions deploy files`.
+2. At script.google.com open the ERA backup project and paste in `tools/backup/Code.gs` and `tools/backup/appsscript.json` again.
+3. Deploy > New deployment > type *Web app*. Execute as *Me*, access *Anyone*. Without the password it gives nothing away. Copy the web app address.
+4. In Supabase open Edge Functions > Secrets and add the address as `DRIVE_URL`.
+5. Hand in a small file and open it again.
+
+After changing `doPost` or `uploadFolder` in the script: Deploy > Manage deployments > edit > *New version*. The address stays the same.
 
 ## Bug bounty
 
@@ -104,11 +122,11 @@ To change the password, delete `PASSWORD` in the script's Project Settings and r
 | What | Where |
 | --- | --- |
 | Accounts, tasks, submissions, scores, feedback, Kaggle copy, contact messages, daily visitor totals | Supabase Postgres |
-| PDF, ZIP and image files | Supabase Storage, private bucket `submissions` |
+| PDF, ZIP and image files | Google Drive of eraiitk@gmail.com, folder *ERA recruit submissions* |
 | Code and large CAD | Links to GitHub, Drive or Onshape |
 | Predictions | Kaggle |
 
-The free plan holds 500 MB of database and 1 GB of files, makes no backups of its own (see Backups), and pauses a project after a week without activity. Open the dashboard before recruitment starts and download the CSV when it ends.
+The free plan holds 500 MB of database, makes no backups of its own (see Backups), and pauses a project after a week without activity. Open the dashboard before recruitment starts and download the CSV when it ends.
 
 ## Code
 

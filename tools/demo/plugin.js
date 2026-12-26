@@ -14,7 +14,7 @@ export default function demo() {
       server.middlewares.use('/__demo', async (req, res) => {
         const send = (code, body) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(body ?? null)); };
         try {
-          const { rpc, as } = await import('./db.js');
+          const { rpc } = await import('./db.js');
           const { seedDemo, demoSync, login } = await import('./seed.js');
           const db = await (ready ??= seedDemo());
           const url = new URL(req.url, 'http://x');
@@ -27,10 +27,11 @@ export default function demo() {
           for await (const c of req) chunks.push(c);
           const body = Buffer.concat(chunks);
           if (url.pathname === '/upload') {
-            const path = decodeURIComponent(req.headers['x-path']);
-            await as(db, req.headers['x-uid'], (tx) => tx.query("insert into storage.objects (bucket_id, name) values ('submissions', $1)", [path]));
+            const uid = req.headers['x-uid']; // stands in for supabase/functions/files and Google Drive
+            const { path } = await rpc(db, uid, 'upload_start', { p_task: Number(req.headers['x-task']), p_ext: req.headers['x-ext'] });
+            await rpc(db, null, 'upload_finish', { p_user: uid, p_path: path, p_drive_id: `demo-${files.size}` }, 'service_role');
             files.set(path, { body, type: req.headers['content-type'] });
-            return send(200, true);
+            return send(200, path);
           }
           const args = JSON.parse(body);
           if (url.pathname === '/login') return send(200, await login(db, args.email));
