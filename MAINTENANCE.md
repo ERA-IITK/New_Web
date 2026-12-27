@@ -46,3 +46,7 @@ at least that. The list is in `vite.config.js`.
 
 Its code is kept as a backup in `src/App.jsx`, `src/components`, `src/hoc`, `src/index.css`, `src/styles.js` and
 `backup/`. It is not part of the live site. The packages it needed are listed at the end of `package.json`.
+
+## Outside addresses
+
+Each built page has a list of the addresses it may load from and send to (`tools/csp.js`); the browser blocks the rest. A new embed, script or picture from another website stays blank until its address is added there. The Instagram feed runs in a sandbox (`public/instagram.html`), because its script belongs to another company and must not reach the portal's sign-in.

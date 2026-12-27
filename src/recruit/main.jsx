@@ -2,5 +2,14 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './recruit.css';
+import CrashMessage from '../utils/CrashMessage';
+import { moveToHttps } from '../utils/moveToHttps';
 
-ReactDOM.createRoot(document.getElementById('root')).render(<React.StrictMode><App /></React.StrictMode>);
+moveToHttps();
+// Another website could show the portal inside itself and trick people into clicking. Then only a link is shown.
+const alone = window.top === window.self;
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    {alone ? <CrashMessage><App /></CrashMessage> : <main className="page narrow"><p><a href="/recruit/" target="_blank" rel="noreferrer">Open the recruitment portal</a></p></main>}
+  </React.StrictMode>,
+);

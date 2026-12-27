@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { links } from '../data/links';
+import InstagramFeed from '../components/InstagramFeed';
 import SocialMenu from '../components/SocialMenu';
 import { Arrow, Reveal, SectionHeading } from '../components/motion';
 import { sendContact } from '../../utils/sendContact';
@@ -14,6 +15,7 @@ const fields = [
   { name: 'contact', label: 'Contact number', placeholder: 'Optional' },
 ];
 
+/* Before the sandbox (components/InstagramFeed.jsx), kept as a backup:
 // The Instagram feed (Elfsight) is heavy, so its script is only fetched once
 // the feed is close to scrolling into view, instead of on every page load.
 const ELFSIGHT_SRC = 'https://static.elfsight.com/platform/platform.js';
@@ -48,9 +50,10 @@ const useElfsightWhenNear = () => {
   }, []);
   return ref;
 };
+*/
 
 const Contact = () => {
-  const instaRef = useElfsightWhenNear();
+  // const instaRef = useElfsightWhenNear();
   const [form, setForm] = useState(emptyForm);
   const [status, setStatus] = useState({ state: 'idle', message: '' });
 
@@ -171,7 +174,8 @@ const Contact = () => {
 
       <div className="bg-ink py-20">
         <div className="container-site">
-          <div ref={instaRef} className="insta-embed elfsight-app-bcdddf16-aa00-448f-8745-fb6762e5b41d" data-elfsight-app-lazy />
+          {/* <div ref={instaRef} className="insta-embed elfsight-app-bcdddf16-aa00-448f-8745-fb6762e5b41d" data-elfsight-app-lazy /> */}
+          <InstagramFeed />
         </div>
       </div>
     </section>

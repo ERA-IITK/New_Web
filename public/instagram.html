@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <!-- The Instagram feed for the home page (src/site/components/InstagramFeed.jsx). Its script comes from another company,
+       so the home page shows this page in a sandbox: the script cannot read or change anything on the website or the portal. -->
+  <head>
+    <meta charset="UTF-8" />
+    <title>ERA on Instagram</title>
+    <meta name="robots" content="noindex" />
+    <style>body { margin: 0; }</style>
+  </head>
+  <body>
+    <div class="elfsight-app-bcdddf16-aa00-448f-8745-fb6762e5b41d"></div>
+    <script>
+      if (self.origin === 'null') { // only inside the sandbox, never as a normal page
+        // The widget wants to remember things, which a sandbox does not allow. This forgets them when the page closes.
+        const memory = () => {
+          const m = new Map();
+          return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => { m.set(k, String(v)); }, removeItem: (k) => { m.delete(k); }, clear: () => m.clear(), key: (i) => [...m.keys()][i] ?? null, get length() { return m.size; } };
+        };
+        ['localStorage', 'sessionStorage'].forEach((name) => Object.defineProperty(window, name, { value: memory() }));
+        Object.defineProperty(document, 'cookie', { get: () => '', set: () => {} });
+        const script = document.createElement('script');
+        script.src = 'https://static.elfsight.com/platform/platform.js';
+        // The home page says how much room to leave at the sides. The box itself is as wide as the screen, because the
+        // widget chooses its phone or computer layout by that width.
+        addEventListener('message', (e) => {
+          if (e.source !== parent || !(e.data?.side >= 0)) return;
+          document.body.style.padding = `0 ${Number(e.data.side)}px`;
+          if (!script.isConnected) document.head.append(script);
+        });
+        // Tells the home page how tall the feed is, and when a post is open and needs the whole screen.
+        const tell = () => parent.postMessage({
+          instagram: document.documentElement.offsetHeight,
+          open: Boolean(document.querySelector('.eapps-instagram-feed-popup-visible')),
+        }, '*');
+        new ResizeObserver(tell).observe(document.documentElement);
+        new MutationObserver(tell).observe(document.body, { childList: true, subtree: true, attributeFilter: ['class'] });
+      }
+    </script>
+  </body>
+</html>

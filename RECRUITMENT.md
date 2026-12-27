@@ -87,6 +87,8 @@ Files recruits hand in go from their browser straight to the Drive folder *ERA r
 
 - **This is the only copy.** Do not delete or edit anything in that folder during recruitment. Moving or renaming the folder is fine.
 - The space is whatever that Google account has left.
+- Before sending, the browser removes place, camera and date details from JPG and PNG files (the picture stays the same) and system files such as `__MACOSX` and `node_modules` from ZIPs (`src/recruit/clean.js`). Author details inside PDFs stay.
+- The server looks inside every file and refuses one that is not what its name says, and ZIPs that are damaged, have a password, contain Windows programs or unpack to over 1 GB (`supabase/functions/files/check.js`). This is not a virus scan: open files from people you do not know with care.
 - If uploads stop working, recruits are told to paste a link instead. The reason is in Supabase > Edge Functions > files > Logs.
 
 **Set it up once,** after the backup above:

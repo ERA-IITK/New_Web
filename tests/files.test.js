@@ -5,6 +5,8 @@ import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 import { makeDb, addUser, rpc } from '../tools/demo/db.js';
 import { connectDrive, files } from '../supabase/functions/files/files.js';
+import { problemWith } from '../supabase/functions/files/check.js';
+import { cleanJpeg, cleanPng, cleanZip, prepare } from '../src/recruit/clean.js';
 
 const PASSWORD = 'p'.repeat(72), SCRIPT = 'https://script.google.com/macros/s/x/exec', MB = 1024 * 1024;
 let db, asha, ravi, admin, g, drive;
@@ -27,6 +29,8 @@ function google() {
     if ((o.method ?? 'GET').toUpperCase() === 'POST') return [200, JSON.stringify({ id: add(JSON.parse(body)) })];
     const f = s.files.get(u.pathname.split('/').pop());
     if (!f) return [404, 'File not found'];
+    if (o.method === 'PATCH') { f.trashed = JSON.parse(body).trashed; return [200, '{}']; }
+    if (h.range) s.ranges = (s.ranges ?? 0) + 1;
     return [200, u.searchParams.get('alt') === 'media' ? f.content : JSON.stringify({ size: String(f.content?.length ?? 0), trashed: f.trashed, appProperties: f.appProperties })];
   };
   const props = { getProperty: (k) => s.saved[k] ?? null, setProperty: (k, v) => { s.saved[k] = v; } };
@@ -60,7 +64,7 @@ const call = async (uid, body, set = drive) => {
   return { status: res.status, body: body.open && res.ok ? await res.text() : await res.json() };
 };
 const start = (uid, name = 'My report.pdf', size = 5, task = 1) => call(uid, { start: { task, name, size } });
-const upload = async (uid, content = 'hello', name) => {
+const upload = async (uid, content = '%PDF-', name) => {
   const { body: { path, url, error } } = await start(uid, name);
   assert.equal(error, undefined);
   const id = g.put(url, content);
@@ -88,8 +92,8 @@ test('a file goes to Drive, is submitted, and opens for its owner and admins onl
 
   await assert.rejects(rpc(db, ravi, 'submit_task', { p_task: 1, p_file_path: path, p_file_name: 'x.pdf' }), /did not upload/);
   await rpc(db, asha, 'submit_task', { p_task: 1, p_file_path: path, p_file_name: 'My report.pdf' });
-  assert.equal((await call(asha, { open: path })).body, 'hello');
-  assert.equal((await call(admin, { open: path })).body, 'hello');
+  assert.equal((await call(asha, { open: path })).body, '%PDF-');
+  assert.equal((await call(admin, { open: path })).body, '%PDF-');
   assert.equal((await call(ravi, { open: path })).status, 404);
 });
 
@@ -98,11 +102,11 @@ test('nothing can be submitted before it has arrived, and only the same file cou
   const submit = () => rpc(db, asha, 'submit_task', { p_task: 1, p_file_path: path, p_file_name: 'x.pdf' });
   await assert.rejects(submit(), /did not upload/);
   const other = await upload(ravi);
-  for (const [who, id] of [[asha, other.id], [asha, 'made-up-id-123'], [asha, '../../x'], [asha, undefined], [ravi, g.put(url, 'hello')]]) {
+  for (const [who, id] of [[asha, other.id], [asha, 'made-up-id-123'], [asha, '../../x'], [asha, undefined], [ravi, g.put(url, '%PDF-')]]) {
     assert.match((await call(who, { finish: { path, id } })).body.error, /did not upload/);
   }
   assert.match((await call(asha, { finish: { path, id: g.put(url, 'x'.repeat(10 * MB + 1)) } })).body.error, /over 10 MB/);
-  const id = g.put(url, 'hello');
+  const id = g.put(url, '%PDF-');
   g.files.get(id).trashed = true;
   assert.equal((await call(asha, { finish: { path, id } })).status, 400);
   await assert.rejects(submit(), /did not upload/);
@@ -199,4 +203,79 @@ test('the Google script answers only to the password', () => {
   for (const e of [undefined, {}, { postData: { contents: 'x' } }, { postData: { contents: '{}' } }, { postData: { contents: '{"password":"no"}' } }]) assert.deepEqual(ask(e), { error: 'Wrong password' });
   delete g.saved.PASSWORD;
   assert.deepEqual(ask({ postData: { contents: '{}' } }), { error: 'Wrong password' }); // not set up: closed, not open
+});
+
+// ── what is inside a file ──
+const bytes = (...parts) => Uint8Array.from(parts.flatMap((p) => (typeof p === 'string' ? [...p].map((c) => c.charCodeAt(0)) : [...p])));
+const has = (b, word) => Buffer.from(b).includes(word);
+const u16 = (n) => [n & 255, n >> 8], u32 = (n) => [...u16(n & 65535), ...u16(n >>> 16)];
+/** A small ZIP. Each file: [name, content, flags, claimed size]. */
+function zip(list) {
+  let body = [], table = [];
+  for (const [name, content, flags = 0, claimed = content.length] of list) {
+    const about = [20, 0, ...u16(flags), 0, 0, 0, 0, 0, 0, ...u32(0), ...u32(content.length), ...u32(claimed), ...u16(name.length), 0, 0];
+    table.push(...bytes('PK\x01\x02', [20, 0], about, Array(10).fill(0), u32(body.length), name));
+    body.push(...bytes('PK\x03\x04', about, name, content));
+  }
+  return bytes(body, table, 'PK\x05\x06', [0, 0, 0, 0], u16(list.length), u16(list.length), u32(table.length), u32(body.length), [0, 0]);
+}
+const segment = (kind, content) => { const c = bytes(content); return [0xff, kind, (c.length + 2) >> 8, (c.length + 2) & 255, ...c]; };
+const exif = (up) => bytes('Exif\0\0MM', [0, 42, 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, up, 0, 0, 0, 0, 0, 0], 'GPS 26.5N 80.2E');
+const jpeg = (up = 6) => bytes([0xff, 0xd8], segment(0xe0, 'JFIF\0abc'), segment(0xe1, exif(up)), segment(0xe1, 'http://ns.adobe.com/xap/1.0/\0Pranesh'),
+  segment(0xe2, 'ICC_PROFILE\0colours'), segment(0xfe, 'a comment'), segment(0xdb, 'table'), segment(0xda, 'scan'), [1, 2, 0xff, 0, 3, 0xff, 0xd0, 4], segment(0xda, 'scan2'), [5, 6, 0xff, 0xd9], 'hidden video');
+const chunk = (kind, content) => bytes([0, 0, 0, content.length], kind, content, [0, 0, 0, 0]);
+const png = () => bytes([0x89], 'PNG\r\n\x1a\n', chunk('IHDR', 'size'), chunk('tEXt', 'Author Pranesh'), chunk('eXIf', 'GPS'), chunk('pHYs', 'dots'), chunk('IDAT', 'pixels'), chunk('IEND', ''), 'more');
+
+test('files that are not what their name says are refused, on the server too', async () => {
+  const page = bytes('<html><script>alert(1)</script></html>'), program = bytes('MZ program');
+  for (const ext of ['pdf', 'png', 'jpg', 'jpeg', 'zip', 'exe', 'constructor']) for (const b of [page, program, new Uint8Array(0)]) assert.match(problemWith(ext, b), /not a real/);
+  for (const [ext, b] of [['pdf', bytes('%PDF-1.7')], ['pdf', bytes('\n\n%PDF-1.4')], ['png', png()], ['jpg', jpeg()], ['jpeg', jpeg()], ['zip', zip([['a/main.py', 'print(1)']])]]) assert.equal(problemWith(ext, b), null);
+
+  const { path, id, done } = await upload(asha, '<html>not a pdf</html>');
+  assert.match(done.body.error, /not a real PDF/);
+  assert.equal(g.files.get(id).trashed, true);
+  await assert.rejects(rpc(db, asha, 'submit_task', { p_task: 1, p_file_path: path, p_file_name: 'x.pdf' }), /did not upload/);
+  assert.equal(g.ranges, 1); // only the beginning is fetched
+  assert.equal((await upload(asha, jpeg(), 'robot.jpg')).done.status, 200);
+  assert.equal((await upload(asha, zip([['a.txt', 'hi']]), 'work.zip')).done.status, 200);
+  assert.match((await upload(asha, zip([['run.exe', 'MZ']]), 'work.zip')).done.body.error, /run\.exe out of the ZIP/);
+});
+
+test('unsafe ZIPs are refused with a reason', () => {
+  const good = zip([['code/main.c', 'int main;'], ['build.bat', 'make']]);
+  assert.equal(problemWith('zip', good), null);
+  for (const [b, why] of [
+    [good.slice(0, -5), /damaged/], [good.slice(0, 40), /damaged/], [zip([['../../x.txt', 'a']]), /unsafe/], [zip([['..\\x.txt', 'a']]), /unsafe/],
+    [zip([['/etc/x', 'a']]), /unsafe/], [zip([['C:/x', 'a']]), /unsafe/], [zip([['a.txt', 'a', 1]]), /password/],
+    [zip([['a', 'a', 0, 9e8], ['b', 'b', 0, 9e8]]), /over 1 GB/], [zip([['a/Setup.EXE', 'a']]), /Setup\.EXE/], [zip([['photo.jpg.lnk', 'a']]), /lnk/],
+  ]) assert.match(problemWith('zip', b), why);
+});
+
+test('pictures lose place, camera, texts and hidden extras, and keep their pixels and direction', () => {
+  const j = cleanJpeg(jpeg());
+  for (const gone of ['GPS', 'Pranesh', 'a comment', 'hidden video']) assert.ok(!has(j, gone), gone);
+  for (const kept of ['JFIF', 'ICC_PROFILE', 'table', 'scan2']) assert.ok(has(j, kept), kept);
+  assert.deepEqual([...j.slice(-4)], [5, 6, 0xff, 0xd9]);
+  assert.equal(j[j.indexOf(0x12) + 8], 6);
+  assert.deepEqual(cleanJpeg(j), j); // cleaning twice changes nothing
+  assert.ok(!has(cleanJpeg(jpeg(1)), 'Exif'));
+  assert.equal(cleanJpeg(jpeg().slice(0, 60)), null);
+  const p = cleanPng(png());
+  for (const gone of ['tEXt', 'eXIf', 'more']) assert.ok(!has(p, gone), gone);
+  for (const kept of ['IHDR', 'pHYs', 'pixels', 'IEND']) assert.ok(has(p, kept), kept);
+  assert.equal(cleanPng(png().slice(0, 70)), null);
+});
+
+test('system files leave a ZIP and the rest is untouched', () => {
+  const b = cleanZip(zip([['__MACOSX/._a', 'x'], ['a.txt', 'hello'], ['web/node_modules/x/i.js', 'x'], ['.git/config', 'keep'], ['.DS_Store', 'x'], ['b.txt', 'world']]));
+  assert.deepEqual(b, zip([['a.txt', 'hello'], ['.git/config', 'keep'], ['b.txt', 'world']]));
+  assert.equal(cleanZip(zip([['a.txt', 'hello']])), null); // nothing to do
+});
+
+test('before sending: cleaned, or refused in the browser', async () => {
+  const sent = await prepare(new File([jpeg()], 'a.jpg', { type: 'image/jpeg' }), 'jpg', 10 * MB);
+  assert.deepEqual([sent.name, sent.type, sent.size < jpeg().length], ['a.jpg', 'image/jpeg', true]);
+  const pdf = new File(['%PDF-1.7'], 'a.pdf');
+  assert.equal(await prepare(pdf, 'pdf', 10 * MB), pdf);
+  await assert.rejects(prepare(new File(['MZ'], 'a.pdf'), 'pdf', 10 * MB), /not a real PDF file/);
 });

@@ -1,7 +1,9 @@
 // All are POST, from someone signed in. The file itself goes from the browser straight to Google.
 //   { start: { task, name, size } }  may I? Answers { path, url }: send the file to that url with PUT
-//   { finish: { path, id } }         checks in Drive that it arrived. Only then can it be submitted
+//   { finish: { path, id } }         checks in Drive that it arrived and is what its name says. Only then can it be submitted
 //   { open: path }                   the file itself: your own, or any if you are an admin
+import { problemWith } from './check.js';
+
 const TYPES = { pdf: 'application/pdf', zip: 'application/zip', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg' };
 const MAX = 10 * 1024 * 1024;
 const FILES = 'https://www.googleapis.com/drive/v3/files';
@@ -42,6 +44,13 @@ export async function files(req, { drive, server, signIn }) {
       // The path was written into the file by us at the start, so nobody can hand in some other file.
       if (!file || file.trashed || file.appProperties?.path !== path) throw refuse('The file did not upload. Try again');
       if (!(Number(file.size) <= MAX)) throw refuse('That file is over 10 MB. Put it on Drive and paste the link instead');
+      const ext = path.split('.').pop();
+      const body = await drive.read(at, ext === 'zip' ? null : 1024);
+      const problem = body ? problemWith(ext, new Uint8Array(await new Response(body).arrayBuffer())) : 'The file did not upload. Try again';
+      if (problem) {
+        await drive.trash(at).catch((e) => console.error(e.message)); // it cannot be submitted either way
+        throw refuse(problem);
+      }
       await ask(server, 'upload_finish', { p_user: id, p_path: path, p_drive_id: at });
       return json({ path });
     }
@@ -49,7 +58,7 @@ export async function files(req, { drive, server, signIn }) {
       const at = await ask(person, 'upload_drive_id', { p_path: open });
       const body = at && await drive.read(at);
       if (!body) throw refuse('This file is no longer in Drive', 404);
-      return new Response(body, { headers: { ...cors, 'content-type': 'application/octet-stream' } });
+      return new Response(body, { headers: { ...cors, 'content-type': 'application/octet-stream', 'x-content-type-options': 'nosniff', 'cache-control': 'private, no-store' } });
     }
     throw refuse('Nothing to do');
   } catch (e) {
@@ -111,6 +120,7 @@ export function connectDrive({ address, password, fetch = globalThis.fetch, now 
       return url;
     },
     look: async (id) => (await google(`${FILES}/${id}?fields=size,trashed,appProperties`))?.json(),
-    read: async (id) => (await google(`${FILES}/${id}?alt=media`))?.body,
+    read: async (id, first) => (await google(`${FILES}/${id}?alt=media`, () => ({ headers: first ? { range: `bytes=0-${first - 1}` } : {} })))?.body,
+    trash: (id) => google(`${FILES}/${id}`, () => ({ method: 'PATCH', headers: { 'content-type': 'application/json' }, body: '{"trashed":true}' })),
   };
 }

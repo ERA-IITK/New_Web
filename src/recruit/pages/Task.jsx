@@ -3,6 +3,7 @@ import { backend, extension, rpc, TYPES } from '../backend';
 import { cache, isPast, kaggleUrl, kaggleUser, statusOf, useAction, usePortal, when } from '../lib';
 import { Button, Field, FileButton, Problem, Prose, Scene } from '../ui';
 import Film from '../Film';
+import { prepare } from '../clean';
 
 const MB = 1024 * 1024;
 
@@ -44,13 +45,14 @@ function Submit({ task }) {
   const send = useAction(async () => {
     let path = null;
     if (file) {
-      if (!Object.hasOwn(TYPES, extension(file.name))) throw new Error('Files must be PDF, ZIP, PNG or JPG.');
-      if (file.size > 10 * MB) throw new Error('That file is over 10 MB. Put it on Drive and paste the link instead.');
       if (!file.size) throw new Error('That file is empty.');
+      if (!Object.hasOwn(TYPES, extension(file.name))) throw new Error('Files must be PDF, ZIP, PNG or JPG.');
+      const ready = await prepare(file, extension(file.name), 10 * MB);
+      if (ready.size > 10 * MB) throw new Error('That file is over 10 MB. Put it on Drive and paste the link instead.');
       // Before Drive, kept as a backup:
       // path = `${me.id}/${task.id}/${Date.now()}.${ext}`;
       // await (await backend()).upload(path, new File([file], file.name, { type: TYPES[ext] }));
-      path = await (await backend()).upload(task.id, file);
+      path = await (await backend()).upload(task.id, ready);
     }
     await rpc('submit_task', { p_task: task.id, p_link: draft.link, p_note: draft.note, p_file_path: path, p_file_name: file?.name ?? null });
     cache.set(draftKey, null);
@@ -65,7 +67,7 @@ function Submit({ task }) {
       <Field label="Link" hint="GitHub, Drive, Onshape or anything we can open. Check that it is shared.">
         <input type="url" value={draft.link} onChange={edit('link')} placeholder="https://" />
       </Field>
-      <Field label="File" hint="PDF, ZIP, PNG or JPG, up to 10 MB.">
+      <Field label="File" hint="PDF, ZIP, PNG or JPG, up to 10 MB. Place and camera details are removed from pictures, and system files from ZIPs.">
         <input type="file" key={file ? 'has' : 'none'} accept=".pdf,.zip,.png,.jpg,.jpeg" onChange={(e) => e.target.files[0] && setFile(e.target.files[0])} hidden={Boolean(file)} />
         {file && <span className="picked">{file.name} <button type="button" className="plain" onClick={(e) => { e.preventDefault(); setFile(null); }}>Remove</button></span>}
       </Field>
