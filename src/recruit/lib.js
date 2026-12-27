@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { checkForUpdate } from './updated';
 
 export const Portal = createContext(null);
 export const usePortal = () => useContext(Portal);
@@ -26,6 +27,7 @@ export function useAction(fn) {
       return out ?? true;
     } catch (e) {
       set({ busy: false, error: e.message });
+      checkForUpdate(true); // perhaps this page is just too old
       return false;
     }
   };

@@ -93,6 +93,7 @@ form { display: grid; gap: 20px; justify-items: start; }
 .card h2 { font-size: 21px; }
 .card-body { max-height: min(240px, 40vh); overflow-y: auto; font-size: 15px; }
 @media (max-width: 480px) { .cards { right: 16px; bottom: 16px; } }
+.updated { position: sticky; top: 0; z-index: 6; }
 .toast[data-on] { translate: -50% 0; visibility: visible; }
 
 /* login */
