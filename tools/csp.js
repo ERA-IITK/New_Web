@@ -1,6 +1,8 @@
 // Tells the browser which addresses each page may load from and send to. Anything else is blocked, so a script that
 // someone manages to sneak in cannot run or send data away. Built pages only: the dev server needs inline scripts.
 // A page that starts using a new outside address needs it added here.
+const STATISTICS = 'https://static.cloudflareinsights.com'; // Cloudflare adds its visitor statistics to every page by itself
+
 export default () => {
   let database = '';
   return {
@@ -14,11 +16,11 @@ export default () => {
       const portal = /recruit[\\/]index\.html$/.test(filename);
       const rules = {
         'default-src': "'self'",
-        'script-src': portal ? "'self' https://www.youtube.com" : "'self'",
+        'script-src': `'self' ${STATISTICS}${portal ? ' https://www.youtube.com' : ''}`,
         'style-src': "'self' 'unsafe-inline'",
         'img-src': "'self' data: blob:",
         'font-src': "'self' data:",
-        'connect-src': `'self' ${database}${portal ? ' https://www.googleapis.com' : ''}`,
+        'connect-src': `'self' https://cloudflareinsights.com ${database}${portal ? ' https://www.googleapis.com' : ''}`,
         'frame-src': portal ? 'https://www.youtube-nocookie.com https://www.youtube.com' : "'self'",
         'object-src': "'none'",
         'base-uri': "'none'",
