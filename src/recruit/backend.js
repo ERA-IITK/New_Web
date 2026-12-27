@@ -11,7 +11,12 @@ const plain = (message) => {
   if (/timed out/i.test(message)) return 'This is taking too long. Check your internet and try again.';
   if (/failed to fetch|networkerror|load failed|imported module|importing a module/i.test(message)) return 'No connection. Check your internet and try again.';
   if (/token has expired or is invalid/i.test(message)) return 'That code is wrong or has expired. Ask for a new one.';
-  if (/rate limit|only request this after/i.test(message)) return 'Too many codes requested. Wait a minute and try again.';
+  if (/invalid login credentials/i.test(message)) return 'Wrong email or password. If you have not signed up yet, get a code first.';
+  if (/captcha/i.test(message)) return 'We could not check that you are a person. Reload the page and try again. An ad blocker can cause this.';
+  if (/different from the old password/i.test(message)) return 'That is already your password.';
+  if (/only request this after/i.test(message)) return 'We sent you a code a moment ago. Use that one, or ask again when the timer ends.';
+  if (/email rate limit/i.test(message)) return 'We cannot send more codes this hour. If you have a password, sign in with it. Otherwise try again later.';
+  if (/rate limit/i.test(message)) return 'Too many tries. Wait a few minutes and try again.';
   if (/database error saving new user/i.test(message)) return 'Recruitment is not open yet.'; // refused by require_iitk_email
   if (/edge function/i.test(message)) return 'Could not check Kaggle just now. We try again every 10 minutes.';
   return message;
@@ -19,7 +24,8 @@ const plain = (message) => {
 export const TYPES = { pdf: 'application/pdf', zip: 'application/zip', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg' };
 export const extension = (name) => name.split('.').pop().toLowerCase();
 const check = ({ data, error }) => {
-  if (error) throw Object.assign(new Error(plain(error.message)), { code: error.code });
+  // Someone who asks for codes too quickly is told how many seconds are left.
+  if (error) throw Object.assign(new Error(plain(error.message)), { code: error.code, wait: Number(/only request this after (\d+)/i.exec(error.message)?.[1] ?? 0) });
   return data;
 };
 
@@ -54,8 +60,10 @@ async function supabaseBackend() {
       if (error?.name === 'AuthRetryableFetchError') throw new Error(plain(error.message)); // no connection is not signed out
       return Boolean(data.session);
     },
-    sendCode: async (email) => check(await sb.auth.signInWithOtp({ email })),
+    sendCode: async (email, captchaToken) => check(await sb.auth.signInWithOtp({ email, options: { captchaToken } })),
     verify: async (email, token) => check(await sb.auth.verifyOtp({ email, token, type: 'email' })),
+    signIn: async (email, password, captchaToken) => check(await sb.auth.signInWithPassword({ email, password, options: { captchaToken } })),
+    setPassword: async (password) => check(await sb.auth.updateUser({ password })),
     signOut: () => sb.auth.signOut({ scope: 'local' }),
     rpc: async (name, args) => check(await sb.rpc(name, args)),
     // Before Drive, kept as a backup:
@@ -73,6 +81,12 @@ async function supabaseBackend() {
     },
     /** An address in this browser that shows the file. */
     fileUrl: async (path) => URL.createObjectURL(new Blob([await files({ open: path })], { type: TYPES[extension(path)] })),
+    /** The same file on Google's own site. Nothing goes through Supabase, but it needs an account that may see the folder. */
+    driveUrl: async (path) => {
+      const id = check(await sb.rpc('upload_drive_id', { p_path: path }));
+      if (!id) throw new Error('This file is not in Drive.');
+      return `https://drive.google.com/file/d/${id}/view`;
+    },
     /** Calls back when announcements change, and after a lost connection comes back. Returns a stop function. */
     onNews: (heard) => {
       let joined = false;
@@ -100,10 +114,13 @@ async function demoBackend() {
     signedIn: async () => Boolean(uid()),
     sendCode: async () => {},
     verify: async (email) => localStorage.setItem('era-demo-uid', await post('login', JSON.stringify({ email }))),
+    signIn: async (email) => localStorage.setItem('era-demo-uid', await post('login', JSON.stringify({ email }))),
+    setPassword: async () => { await post('password', JSON.stringify({ uid: uid() })); }, // never leaves the browser
     signOut: async () => localStorage.removeItem('era-demo-uid'),
     rpc: (name, args = {}) => post('rpc', JSON.stringify({ uid: uid(), name, args })),
     upload: (task, file) => post('upload', file, { 'x-task': task, 'x-ext': extension(file.name), 'content-type': TYPES[extension(file.name)], 'x-uid': uid() }),
     fileUrl: async (path) => `/__demo/file?path=${encodeURIComponent(path)}`,
+    driveUrl: async (path) => `/__demo/file?path=${encodeURIComponent(path)}`, // the demo has no Drive
     onNews: (heard) => {
       const listen = () => heard();
       import.meta.hot?.on('era:news', listen);
@@ -119,3 +136,38 @@ export const backend = () => (ready ??= (isDemo ? demoBackend() : supabaseBacken
   throw new Error(plain(e.message));
 }));
 export const rpc = async (name, args) => (await backend()).rpc(name, args);
+
+// Supabase's free plan sends 5 GB a month, so nothing this page already has is sent again.
+let kept = new Map(); // portal_home and admin_data, with the server's fingerprint of each part
+let turns = new Map(); // the last request for each of the two
+let opened = new Map(); // files, by path. A path never gets a different file
+export const forget = () => { kept = new Map(); turns = new Map(); opened = new Map(); };
+
+const loadChanges = async (name) => {
+  const mine = kept;
+  const { data, marks } = await rpc('portal_changes', { p_name: name, p_marks: mine.get(name)?.marks ?? {} });
+  if (mine !== kept) return loadChanges(name); // signed out meanwhile, so this may be someone else's
+  const had = mine.get(name);
+  if (had && !Object.keys(marks).length) return had.data;
+  mine.set(name, { data: { ...had?.data, ...data }, marks: { ...had?.marks, ...marks } });
+  return mine.get(name).data;
+};
+/** portal_home or admin_data. The first call brings everything, later ones only the parts that changed. */
+export const fresh = (name) => {
+  const load = () => loadChanges(name);
+  const turn = turns.has(name) ? turns.get(name).then(load, load) : load(); // one after the other, or both would bring everything
+  turns.set(name, turn);
+  return turn;
+};
+
+/** An address in this browser that shows a submitted file. Downloaded once per visit. */
+export const fileUrl = (path) => {
+  const mine = opened;
+  if (!mine.has(path)) {
+    mine.set(path, backend().then((b) => b.fileUrl(path)).catch((e) => {
+      mine.delete(path); // so that the next click tries again
+      throw e;
+    }));
+  }
+  return mine.get(path);
+};

@@ -1,8 +1,9 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { backend, isConfigured, isDemo, rpc } from './backend';
+import { backend, forget, fresh, isConfigured, isDemo } from './backend';
 import { cache, clearCache, Portal, unreadAnswers, unreadNews, useRoute } from './lib';
 import { Button } from './ui';
 import NewsCards from './NewsCards';
+import ChoosePassword from './Password';
 import Login from './pages/Login';
 import Tasks from './pages/Tasks';
 import Task from './pages/Task';
@@ -24,11 +25,12 @@ export default function App() {
   const [home, setHome] = useState(() => cache.get(HOME)); // last visit, shown while we refetch
   const [phase, setPhase] = useState(home ? 'in' : 'checking'); // checking | out | in
   const [problem, setProblem] = useState('');
+  const [codeUsed, setCodeUsed] = useState(false); // just signed in with a code, so a password comes next
   const [toast, setToast] = useState('');
   const timer = useRef();
 
   const refresh = useCallback(async () => {
-    const data = await rpc('portal_home');
+    const data = await fresh('portal_home');
     cache.set(HOME, data);
     setHome(data);
     setPhase('in');
@@ -37,7 +39,9 @@ export default function App() {
 
   const leave = useCallback(() => {
     clearCache();
+    forget();
     setHome(null);
+    setCodeUsed(false);
     setPhase('out');
   }, []);
 
@@ -112,32 +116,34 @@ export default function App() {
       ? <main className="page narrow"><h1>Could not load the portal</h1><p>{problem}</p><Button onClick={load}>Try again</Button></main>
       : <div className="blank" aria-busy="true" />;
   }
-  if (phase === 'out') return <Login onDone={load} />;
+  if (phase === 'out') return <Login onDone={(withCode) => { setCodeUsed(withCode); return load(); }} />;
 
   return (
     <Portal.Provider value={value}>
-      <Frame home={home} signOut={signOut} problem={problem} onRetry={load} />
+      <Frame home={home} signOut={signOut} problem={problem} onRetry={load}
+        choose={(codeUsed || home.me.has_password === false) && <ChoosePassword onDone={async () => { await refresh(); setCodeUsed(false); }} />} />
       <NewsCards items={shown} onClose={closeCard} />
       <div className="toast" role="status" data-on={toast ? '' : undefined}>{toast}</div>
     </Portal.Provider>
   );
 }
 
-function Frame({ home, signOut, problem, onRetry }) {
+function Frame({ home, signOut, problem, onRetry, choose }) {
   const [page = '', arg, arg2] = useRoute();
   const { me, news = [], questions = [], bounty } = home; // missing in a copy saved by an older version
   const unread = page === 'news' ? 0 : unreadNews(news).length;
   const answers = page === 'questions' ? 0 : unreadAnswers(questions).length;
   const newcomer = !me.full_name && !me.is_admin;
 
-  const links = [
+  const links = choose ? [] : [
     ...(newcomer ? [] : [['', 'Tasks'], ['leaderboard', 'Leaderboard'], ['news', `News${unread ? ` (${unread})` : ''}`], ['questions', `Q&A${answers ? ` (${answers})` : ''}`], ...(bounty ? [['bugs', 'Bug bounty']] : []), ['profile', 'Profile']]),
     ...(me.is_admin ? [['admin', 'Admin']] : []),
   ];
   const current = page === 'task' ? '' : page;
 
   let view;
-  if (newcomer || page === 'profile') view = <Profile first={newcomer} />;
+  if (choose) view = choose;
+  else if (newcomer || page === 'profile') view = <Profile first={newcomer} />;
   else if (page === 'task') view = <Task key={arg} id={Number(arg)} />;
   else if (page === 'leaderboard') view = <Leaderboard task={arg ? Number(arg) : null} />;
   else if (page === 'news') view = <News />;

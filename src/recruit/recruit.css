@@ -77,6 +77,8 @@ form { display: grid; gap: 20px; justify-items: start; }
 .note-bar .plain, .note-bar a { color: #fff; padding: 0; }
 .page { max-width: 1240px; margin: 0 auto; padding: clamp(28px, 4vw, 56px) clamp(16px, 4vw, 56px) 80px; display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
 .narrow { max-width: 620px; }
+.change { margin-top: 32px; border-top: 1px solid var(--line); padding-top: 12px; }
+.change form { padding-top: 16px; }
 .blank { min-height: 60vh; }
 .toast { position: fixed; left: 50%; bottom: 24px; translate: -50% 90px; width: max-content; max-width: calc(100vw - 32px); padding: 12px 22px; background: var(--ink); color: #fff; font-weight: 500; transition: translate .25s ease-out, visibility .25s; visibility: hidden; pointer-events: none; }
 .cards { position: fixed; z-index: 5; right: 20px; bottom: 20px; display: grid; gap: 12px; width: min(380px, calc(100vw - 32px)); }
@@ -98,6 +100,8 @@ form { display: grid; gap: 20px; justify-items: start; }
 .login-art { background: var(--blue); display: grid; place-items: center; padding: 4vmin; overflow: hidden; }
 .login-art .art { width: min(100%, 96vh); }
 .login-form { align-self: center; padding: 32px clamp(20px, 5vw, 80px); display: grid; gap: 24px; max-width: 620px; }
+.human { margin-top: -24px; } /* takes no room until it asks something */
+.human[data-asking] { margin-top: 0; }
 .login-logo { width: 210px; color: var(--blue); text-decoration: none; margin-bottom: 12px; }
 .suffixed { display: flex; border: 2px solid var(--ink); background: #fff; }
 .suffixed:focus-within { outline: 3px solid var(--blue); }

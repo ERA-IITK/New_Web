@@ -29,7 +29,7 @@ export function useAction(fn) {
       return false;
     }
   };
-  return { ...state, run };
+  return { ...state, run, clear: () => set({ busy: false, error: '' }) };
 }
 
 const store = (kind) => ({

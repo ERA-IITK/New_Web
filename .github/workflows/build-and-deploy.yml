@@ -27,9 +27,10 @@ jobs:
           npm ci
           npm run build
         env:
-          # Settings > Secrets and variables > Actions > Variables. Both are safe to be public.
+          # Settings > Secrets and variables > Actions > Variables. All three are safe to be public.
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_KEY: ${{ vars.VITE_SUPABASE_KEY }}
+          VITE_TURNSTILE_KEY: ${{ vars.VITE_TURNSTILE_KEY }}
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5

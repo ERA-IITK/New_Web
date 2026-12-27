@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { scenes } from './ascii';
-import { backend } from './backend';
+import { backend, fileUrl } from './backend';
 import { useAction } from './lib';
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -81,12 +81,13 @@ export function Button({ busy, children, quiet, ...rest }) {
 export const Problem = ({ children }) => (children ? <p className="problem" role="alert">{children}</p> : null);
 
 /** Opens a handed-in file. PDFs and pictures get their own tab, ZIPs are downloaded. */
-export function FileButton({ path, name }) {
-  const open = useAction(async () => {
-    const tab = /\.zip$/i.test(path) ? null : window.open('', '_blank'); // now, because browsers block a tab that opens later
+export function FileButton({ path, name, drive = false }) {
+  const open = useAction(async (inDrive) => {
+    const tab = !inDrive && /\.zip$/i.test(path) ? null : window.open('', '_blank'); // now, because browsers block a tab that opens later
     try {
-      const url = await (await backend()).fileUrl(path);
-      if (tab) tab.location = url;
+      const url = inDrive ? await (await backend()).driveUrl(path) : await fileUrl(path);
+      if (tab) { tab.opener = null; tab.location = url; }
+      else if (inDrive) throw new Error('Your browser blocked the new tab. Allow pop-ups for this site.');
       else Object.assign(document.createElement('a'), { href: url, download: name }).click();
     } catch (e) {
       tab?.close();
@@ -95,7 +96,16 @@ export function FileButton({ path, name }) {
   });
   return (
     <>
-      <p><button type="button" className="plain" disabled={open.busy} onClick={open.run}>{open.busy ? `Opening ${name}` : name}</button></p>
+      {drive ? (
+        <div className="file">
+          <b>{name}</b>
+          <div className="row">
+            <button type="button" className="plain" disabled={open.busy} onClick={() => open.run(true)}>Open in Drive</button>
+            <button type="button" className="plain" disabled={open.busy} onClick={() => open.run(false)}>Open here</button>
+          </div>
+          <small>Use Drive if you can: files opened here count towards our monthly limit.</small>
+        </div>
+      ) : <p><button type="button" className="plain" disabled={open.busy} onClick={() => open.run(false)}>{open.busy ? `Opening ${name}` : name}</button></p>}
       <Problem>{open.error}</Problem>
     </>
   );

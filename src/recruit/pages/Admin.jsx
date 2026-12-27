@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { backend, rpc } from '../backend';
+import { backend, fresh, rpc } from '../backend';
 import { kaggleSlug, kaggleUrl, localTime, useAction, useCached, usePortal, when } from '../lib';
 import { Button, Field, FileButton, Problem, Scene } from '../ui';
 import { scenes } from '../ascii';
@@ -10,7 +10,7 @@ import AdminVisits from './AdminVisits';
 import AdminQuestions, { questionsWaiting } from './AdminQuestions';
 
 export default function Admin({ tab, id }) {
-  const { data, error, refresh } = useCached('era:admin', () => rpc('admin_data'));
+  const { data, error, refresh } = useCached('era:admin', () => fresh('admin_data'));
   // New submissions should appear while this page stays open.
   useEffect(() => {
     refresh();
@@ -106,7 +106,7 @@ function Reviewer({ sub, task, person, onDone }) {
   const Work = ({ s }) => (
     <>
       {s.link && <p><a href={s.link} target="_blank" rel="noreferrer">{s.link}</a></p>}
-      {s.file_path && <FileButton path={s.file_path} name={s.file_name} />}
+      {s.file_path && <FileButton path={s.file_path} name={s.file_name} drive />}
       {s.note && <p className="quote">{s.note}</p>}
     </>
   );

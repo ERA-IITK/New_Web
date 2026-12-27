@@ -10,7 +10,7 @@ npm run dev        # open http://localhost:5173/recruit/
 npm test           # database rules and Kaggle sync
 ```
 
-Without keys, `npm run dev` runs the real database rules on demo data. Any username works with any six digits. `head` is an admin.
+Without keys, `npm run dev` runs the real database rules on demo data. Any username works with any password or any six digits. `head` is an admin.
 
 ## Go live (about 30 minutes, free)
 
@@ -21,7 +21,8 @@ Without keys, `npm run dev` runs the real database rules on demo data. Any usern
    - Authentication > Emails > SMTP: use a Gmail account with an [app password](https://myaccount.google.com/apppasswords) (`smtp.gmail.com`, port 465), or Brevo (300 a day free).
    - Authentication > Rate limits: raise emails per hour from 30 to about 200.
    - Email templates: put `{{ .Token }}` in **both** *Confirm signup* and *Magic link*, for example `Your ERA code is {{ .Token }}`. Remove the link.
-   - Email provider settings: OTP length 6.
+   - Email provider settings: OTP length 6, minimum password length 10. Leave *Require current password when changing password* off, or people who forgot theirs cannot choose a new one.
+   - SMTP settings: *Minimum interval per user* 300 seconds. This is the limit on codes for one person, and nobody can get around it.
    - Send yourself a code and check it is not in spam at iitk.ac.in.
 4. **Kaggle sync.** Create an API token at kaggle.com/settings with an account that hosts or has joined the competition, then:
    ```
@@ -54,6 +55,23 @@ Recruits ask on the **Q&A** page, or from the link under a task's brief. Only th
 - **Every signed-in recruit, without the name.** You can reword the question first, to take out personal details or anything that gives away a solution. Switch back at any time.
 
 Shared answers are grouped by task, with pinned ones on top and a search. While someone types, similar answers show up under the box. The person who asked gets a card at once when you answer. New questions reach an open admin page within a minute. One person can have 10 questions waiting. Nothing from Q&A shows on the sign-in page or outside the portal. To add a question of your own, ask it on the Q&A page and answer it.
+
+## Signing in
+
+People sign up with a code sent to their IITK email, then choose a password of at least 10 characters. After that they use the password. **Forgot your password?** sends a code again. One person can get a code every 5 minutes.
+
+- **Admins:** choose your password before recruitment opens. You can then get in even when no codes arrive.
+- A password that someone sets before the address is confirmed is thrown away, so nobody can claim an address that is not theirs.
+- Passwords are kept by Supabase, scrambled. The team cannot see them, and the nightly backup leaves them out. After restoring a backup into a new project, everyone uses *Forgot your password?* once.
+
+**Turn on the check for bots.** Cloudflare Turnstile stops scripts from using up our emails or guessing passwords. Most people never notice it. Keep this order, or nobody can sign in:
+
+1. At dash.cloudflare.com open Turnstile and add a widget: hostname `era.sntiitk.co.in`, mode *Managed*. Any free Cloudflare account will do. It shows a site key and a secret key.
+2. On GitHub, Settings > Secrets and variables > Actions > **Variables**: add the **site key** as `VITE_TURNSTILE_KEY`. Then Actions > Build and Deploy > *Run workflow*.
+3. When that has finished, in Supabase open Authentication > Bot and Abuse Protection, turn on CAPTCHA, choose Turnstile and paste the **secret key**. It goes nowhere else.
+4. Sign out and in again to check.
+
+If Turnstile ever breaks and nobody can sign in, turn CAPTCHA off in Supabase. It takes effect at once.
 
 ## Contact form
 
@@ -92,7 +110,7 @@ Submitted files stay in Drive and open again by themselves, as long as that proj
 
 ## Submitted files
 
-Files recruits hand in go from their browser straight to the Drive folder *ERA recruit submissions* in eraiitk@gmail.com, named `username - domain - file name`. Supabase only remembers which file belongs to whom. Open them from Admin > Review; nobody needs the Google password for that.
+Files recruits hand in go from their browser straight to the Drive folder *ERA recruit submissions* in eraiitk@gmail.com, named `username - domain - file name`. Supabase only remembers which file belongs to whom. Open them from Admin > Review. **Open in Drive** needs an account that may see the folder: eraiitk@gmail.com, or one you shared it with as *Viewer*. **Open here** needs no Google account, but the file then passes through Supabase, whose free plan sends 5 GB a month.
 
 - **This is the only copy.** Do not delete or edit anything in that folder during recruitment. Moving or renaming the folder is fine.
 - The space is whatever that Google account has left.

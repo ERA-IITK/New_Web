@@ -1,0 +1,25 @@
+# Which pages crawlers may read. Cloudflare adds its own list in front of this one, which turns away AI training bots.
+# Polite crawlers follow this file, rude ones ignore it: those have to be blocked in Cloudflare, under Security > Bots.
+
+# Search engines and link previews (WhatsApp, LinkedIn...) are welcome, but the large files are not for them.
+# The recruitment portal is not listed here on purpose: it tells search engines itself to leave it out ("noindex"),
+# and they can only read that if they may open the page.
+User-agent: *
+Disallow: /*.mp4$
+Disallow: /*.webm$
+Disallow: /*.gif$
+
+# Companies that copy whole websites to sell the data. They bring us no visitors.
+User-agent: AhrefsBot
+User-agent: SemrushBot
+User-agent: MJ12bot
+User-agent: DotBot
+User-agent: BLEXBot
+User-agent: Barkrowler
+User-agent: DataForSeoBot
+User-agent: PetalBot
+User-agent: SeekportBot
+User-agent: ImagesiftBot
+User-agent: meta-externalagent
+User-agent: Scrapy
+Disallow: /

@@ -12,6 +12,9 @@ export async function login(db, email) {
   return rows[0]?.id ?? addUser(db, email);
 }
 
+/** Stands in for Supabase saving a password. The demo never sees the text. */
+export const choosePassword = (db, id) => db.query('update auth.users set email_confirmed_at = now(), encrypted_password = gen_random_uuid()::text where id = $1', [id]);
+
 const store = async (db, id) => {
   const rows = [...teams].sort((a, b) => b.score - a.score).map((t, i) => ({ ...t, rank: i + 1 }));
   await rpc(db, null, 'kaggle_store', { p_task: id, p_slug: COMP, p_rows: rows, p_error: null }, 'service_role');
@@ -73,6 +76,7 @@ export async function seedDemo() {
   await ask('asha', 1, 'I missed the lab visit because of a class. Can I come on another day?', 'Of course. Come any evening after six.');
   await ask('asha', null, 'Will there be an interview after the tasks?');
   await ask('tenzin', 3, 'My laptop has no graphics card. Is the simulation still possible?');
+  await db.query('update auth.users set email_confirmed_at = now(), encrypted_password = gen_random_uuid()::text');
   // Invented visitor numbers, with two busy days.
   await db.query(`insert into public.visits (day, visitors)
     select (now() at time zone 'Asia/Kolkata')::date - i, 14 + (i * 37) % 23 + case i when 9 then 71 when 8 then 38 else 0 end from generate_series(0, 29) i`);

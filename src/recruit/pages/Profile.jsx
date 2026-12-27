@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { rpc } from '../backend';
 import { kaggleUser, useAction, usePortal } from '../lib';
 import { Button, Field, Problem } from '../ui';
+import { PasswordForm } from '../Password';
 
 export default function Profile({ first }) {
   const { me, refresh, say } = usePortal();
@@ -25,6 +26,7 @@ export default function Profile({ first }) {
         <Problem>{save.error}</Problem>
         <Button type="submit" busy={save.busy}>{first ? 'Go to the tasks' : 'Save'}</Button>
       </form>
+      {!first && <details className="change"><summary>Change your password</summary><PasswordForm label="Save password" onDone={refresh} /></details>}
     </main>
   );
 }

@@ -4,24 +4,25 @@
 const STATISTICS = 'https://static.cloudflareinsights.com'; // Cloudflare adds its visitor statistics to every page by itself
 
 export default () => {
-  let database = '';
+  let database = '', human = '';
   return {
     name: 'content-security-policy',
     apply: 'build',
     configResolved({ env }) {
       const at = env.VITE_SUPABASE_URL && new URL(env.VITE_SUPABASE_URL).host;
       if (at) database = `https://${at} wss://${at}`;
+      if (env.VITE_TURNSTILE_KEY) human = ' https://challenges.cloudflare.com'; // the check at sign-in
     },
     transformIndexHtml(html, { filename }) {
       const portal = /recruit[\\/]index\.html$/.test(filename);
       const rules = {
         'default-src': "'self'",
-        'script-src': `'self' ${STATISTICS}${portal ? ' https://www.youtube.com' : ''}`,
+        'script-src': `'self' ${STATISTICS}${portal ? ` https://www.youtube.com${human}` : ''}`,
         'style-src': "'self' 'unsafe-inline'",
         'img-src': "'self' data: blob:",
         'font-src': "'self' data:",
         'connect-src': `'self' https://cloudflareinsights.com ${database}${portal ? ' https://www.googleapis.com' : ''}`,
-        'frame-src': portal ? 'https://www.youtube-nocookie.com https://www.youtube.com' : "'self'",
+        'frame-src': portal ? `https://www.youtube-nocookie.com https://www.youtube.com${human}` : "'self'",
         'object-src': "'none'",
         'base-uri': "'none'",
         'form-action': "'self'",

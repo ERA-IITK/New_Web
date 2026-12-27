@@ -15,7 +15,7 @@ export default function demo() {
         const send = (code, body) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(body ?? null)); };
         try {
           const { rpc } = await import('./db.js');
-          const { seedDemo, demoSync, login } = await import('./seed.js');
+          const { seedDemo, demoSync, login, choosePassword } = await import('./seed.js');
           const db = await (ready ??= seedDemo());
           const url = new URL(req.url, 'http://x');
           if (url.pathname === '/file') {
@@ -35,6 +35,7 @@ export default function demo() {
           }
           const args = JSON.parse(body);
           if (url.pathname === '/login') return send(200, await login(db, args.email));
+          if (url.pathname === '/password') { await choosePassword(db, args.uid); return send(200); }
           if (url.pathname === '/sync') return send(200, await demoSync(db, args.task_id));
           const result = await rpc(db, args.uid, args.name, args.args);
           if (/^admin_((save|delete)_news|(answer|delete)_question)$/.test(args.name)) server.ws.send('era:news'); // Supabase does this with a trigger
