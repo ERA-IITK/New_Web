@@ -37,7 +37,7 @@ export default function demo() {
           if (url.pathname === '/login') return send(200, await login(db, args.email));
           if (url.pathname === '/sync') return send(200, await demoSync(db, args.task_id));
           const result = await rpc(db, args.uid, args.name, args.args);
-          if (/^admin_(save|delete)_news$/.test(args.name)) server.ws.send('era:news'); // Supabase does this with a trigger
+          if (/^admin_((save|delete)_news|(answer|delete)_question)$/.test(args.name)) server.ws.send('era:news'); // Supabase does this with a trigger
           return send(200, result);
         } catch (e) {
           return send(400, { error: e.message });

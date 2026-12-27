@@ -61,6 +61,18 @@ export async function seedDemo() {
   await rpc(db, head, 'admin_judge_bug', { p_id: two, p_status: 'accepted' });
   await rpc(db, null, 'send_contact', { p_name: 'Sample Sponsor', p_email: 'sponsor@example.com', p_organization: 'Company', p_message: 'We would like to support the team. Whom should we talk to?' }, 'anon');
   await rpc(db, head, 'admin_save_news', { p: { title: 'Welcome to ERA recruitment', body: 'Start with the two mandatory tasks. They open the leaderboard.\n\nQuestions? Ask us at the lab.', is_public: true, is_pinned: true } });
+  // Questions in every state: shared, pinned, private and waiting.
+  const ask = async (n, p_task, p_question, p_answer, more = {}) => {
+    const id = await rpc(db, await who(n), 'ask_question', { p_question, p_task });
+    if (p_answer) await rpc(db, head, 'admin_answer_question', { p_id: id, p_answer, p_task, p_shared_question: p_question, ...more });
+  };
+  await ask('kabir', null, 'Can first-year students apply?', 'Yes. Every year and every department is welcome.', { p_public: true, p_pinned: true });
+  await ask('nila', null, 'Do I have to finish every task?', 'No. Only the mandatory ones.\n\n- They open the leaderboard.\n- Optional tasks add points.', { p_public: true });
+  await ask('riya', 1, 'Can I use a CAD program other than the one in the brief?', 'Yes, as long as you also hand in a STEP file.', { p_public: true });
+  await ask('farah', 3, 'Which ROS version should I use for the simulation?', 'Any version works. We test on Humble.', { p_public: true });
+  await ask('asha', 1, 'I missed the lab visit because of a class. Can I come on another day?', 'Of course. Come any evening after six.');
+  await ask('asha', null, 'Will there be an interview after the tasks?');
+  await ask('tenzin', 3, 'My laptop has no graphics card. Is the simulation still possible?');
   // Invented visitor numbers, with two busy days.
   await db.query(`insert into public.visits (day, visitors)
     select (now() at time zone 'Asia/Kolkata')::date - i, 14 + (i * 37) % 23 + case i when 9 then 71 when 8 then 38 else 0 end from generate_series(0, 29) i`);

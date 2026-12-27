@@ -7,6 +7,7 @@ import AdminNews from './AdminNews';
 import AdminMessages from './AdminMessages';
 import AdminBugs, { bugsWaiting } from './AdminBugs';
 import AdminVisits from './AdminVisits';
+import AdminQuestions, { questionsWaiting } from './AdminQuestions';
 
 export default function Admin({ tab, id }) {
   const { data, error, refresh } = useCached('era:admin', () => rpc('admin_data'));
@@ -24,12 +25,12 @@ export default function Admin({ tab, id }) {
     <main className="page">
       <h1 className="sr-only">Admin</h1>
       <nav className="tabs" aria-label="Admin">
-        {[['review', `Review${waiting ? ` (${waiting})` : ''}`], ['tasks', 'Tasks'], ['people', `Recruits (${data.recruits.length})`], ['news', 'News'], ['bugs', `Bugs${bugsWaiting(data) ? ` (${bugsWaiting(data)})` : ''}`], ['messages', `Messages${unanswered ? ` (${unanswered})` : ''}`], ['visitors', 'Visitors']].map(([to, name]) => (
+        {[['review', `Review${waiting ? ` (${waiting})` : ''}`], ['tasks', 'Tasks'], ['people', `Recruits (${data.recruits.length})`], ['news', 'News'], ['questions', `Q&A${questionsWaiting(data) ? ` (${questionsWaiting(data)})` : ''}`], ['bugs', `Bugs${bugsWaiting(data) ? ` (${bugsWaiting(data)})` : ''}`], ['messages', `Messages${unanswered ? ` (${unanswered})` : ''}`], ['visitors', 'Visitors']].map(([to, name]) => (
           <a key={to} href={`#/admin/${to}`} aria-current={tab === to ? 'page' : undefined}>{name}</a>
         ))}
       </nav>
       <Problem>{error}</Problem>
-      {tab === 'tasks' ? <TaskEditor {...props} /> : tab === 'people' ? <People {...props} /> : tab === 'news' ? <AdminNews {...props} /> : tab === 'bugs' ? <AdminBugs {...props} /> : tab === 'messages' ? <AdminMessages {...props} /> : tab === 'visitors' ? <AdminVisits /> : <Review {...props} />}
+      {tab === 'tasks' ? <TaskEditor {...props} /> : tab === 'people' ? <People {...props} /> : tab === 'news' ? <AdminNews {...props} /> : tab === 'questions' ? <AdminQuestions {...props} /> : tab === 'bugs' ? <AdminBugs {...props} /> : tab === 'messages' ? <AdminMessages {...props} /> : tab === 'visitors' ? <AdminVisits /> : <Review {...props} />}
     </main>
   );
 }

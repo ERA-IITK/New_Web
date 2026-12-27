@@ -77,6 +77,10 @@ const newest = (news) => Math.max(0, ...news.map((n) => +new Date(n.publish_at))
 export const unreadNews = (news) => news.filter((n) => +new Date(n.publish_at) > (cache.get(NEWS) ?? 0));
 export const markNewsRead = (news) => cache.set(NEWS, newest(news));
 
+const ANSWERS = 'era:answers-read'; // the same for answers to this person's own questions
+export const unreadAnswers = (questions) => questions.filter((q) => q.answered_at && +new Date(q.answered_at) > (cache.get(ANSWERS) ?? 0));
+export const markAnswersRead = (questions) => cache.set(ANSWERS, Math.max(0, ...questions.map((q) => (q.answered_at ? +new Date(q.answered_at) : 0))));
+
 /** What to tell a recruit about a task, in one place. */
 export function statusOf(t) {
   const last = t.attempts?.[0];

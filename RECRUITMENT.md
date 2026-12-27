@@ -46,6 +46,15 @@ Host a free Community Competition on Kaggle. In Admin > Tasks choose *By a Kaggl
 
 Admin > News. Write a title and message, then **Post now** or pick a time under *Later*. Pinned ones stay at the top of the task page. Tick *sign-in page* to show one to people without an account. Open pages show it within about two seconds, as a card that slides in from the side, with an unread count. No refresh is needed. If the live connection is down, or more people are connected than the Supabase plan allows, pages still check every two minutes. *Bug bounty* and *Deadlines* fill in the text for you.
 
+## Q&A
+
+Recruits ask on the **Q&A** page, or from the link under a task's brief. Only that person and the admins see the question. Answer in Admin > Q&A and choose who sees it:
+
+- **Only the person who asked.**
+- **Every signed-in recruit, without the name.** You can reword the question first, to take out personal details or anything that gives away a solution. Switch back at any time.
+
+Shared answers are grouped by task, with pinned ones on top and a search. While someone types, similar answers show up under the box. The person who asked gets a card at once when you answer. New questions reach an open admin page within a minute. One person can have 10 questions waiting. Nothing from Q&A shows on the sign-in page or outside the portal. To add a question of your own, ask it on the Q&A page and answer it.
+
 ## Contact form
 
 The form on the home page saves to Supabase. Read messages in Admin > Messages, answer by email, then mark them as answered. One address can send 5 an hour, and everyone together 100, so a spam script cannot fill the database.
@@ -123,7 +132,7 @@ After changing `doPost` or `uploadFolder` in the script: Deploy > Manage deploym
 
 | What | Where |
 | --- | --- |
-| Accounts, tasks, submissions, scores, feedback, Kaggle copy, contact messages, daily visitor totals | Supabase Postgres |
+| Accounts, tasks, submissions, scores, feedback, Kaggle copy, contact messages, questions and answers, daily visitor totals | Supabase Postgres |
 | PDF, ZIP and image files | Google Drive of eraiitk@gmail.com, folder *ERA recruit submissions* |
 | Code and large CAD | Links to GitHub, Drive or Onshape |
 | Predictions | Kaggle |

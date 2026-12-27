@@ -156,6 +156,23 @@ form { display: grid; gap: 20px; justify-items: start; }
 .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
 .row > select { flex: 1 1 240px; width: auto; }
 
+/* Q&A */
+.qna { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 32px clamp(28px, 5vw, 72px); align-items: start; }
+.qna > .lead { grid-column: 1 / -1; }
+.qna-side, .qna-all { display: grid; gap: 36px; }
+.qna-find { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; }
+.qna-list h2, form .alike p { margin-bottom: 10px; }
+.qna-list > :is(details, .waiting), .alike details { padding: 12px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.qna details summary { padding: 0; }
+.qna summary span { white-space: pre-line; }
+.qna details .prose { margin: 10px 0; }
+.waiting { display: grid; gap: 4px; }
+.waiting p { white-space: pre-line; }
+.alike { width: 100%; padding: 14px 18px; background: #e3ecff; }
+.alike details:last-child { padding-bottom: 0; }
+.asked { white-space: pre-line; padding: 14px 18px; background: #e3ecff; }
+.clip { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
 /* one task */
 .task { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 32px clamp(28px, 5vw, 72px); align-items: start; }
 .task-art { grid-column: 1 / -1; background: #fff; border: 2px solid var(--ink); padding: 14px 20px; }
@@ -242,14 +259,14 @@ legend { margin-bottom: 8px; padding: 0; }
 .tip b { font-size: 16px; }
 .tip:empty { display: none; }
 
-@media (max-width: 480px) { .pair.even { grid-template-columns: minmax(0, 1fr); } .board:not(.people) :is(td, th):first-child { width: 3.4em; } }
+@media (max-width: 480px) { .pair.even, .qna-find { grid-template-columns: minmax(0, 1fr); } .board:not(.people) :is(td, th):first-child { width: 3.4em; } }
 @media (max-width: 860px) {
   .login { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .login-art { padding: 20px; max-height: 40vh; }
   .login-art .art { width: min(78vw, 36vh); }
   .login-form { align-self: start; width: 100%; margin: 0 auto; }
   .login-logo { width: 150px; margin: 0; }
-  .task, .locked, .review, .film { grid-template-columns: minmax(0, 1fr); }
+  .task, .locked, .review, .film, .qna { grid-template-columns: minmax(0, 1fr); }
   /* film and song box must fit on one screen: the song may only play while its box can be seen */
   .film { gap: 14px; justify-items: center; text-align: center; }
   .film-text { display: contents; }

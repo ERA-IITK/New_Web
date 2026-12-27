@@ -24,6 +24,7 @@ export default function Task({ id }) {
         </p>
         {task.blurb && <p><b>{task.blurb}</b></p>}
         <Prose text={task.brief} />
+        <p><a href={`#/questions/${task.id}`}>Questions about this task</a></p>
       </article>
       <aside>
         <p className="status" data-done={task.done || undefined}>{statusOf(task)}</p>

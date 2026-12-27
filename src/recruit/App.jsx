@@ -1,6 +1,6 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { backend, isConfigured, isDemo, rpc } from './backend';
-import { cache, clearCache, Portal, unreadNews, useRoute } from './lib';
+import { cache, clearCache, Portal, unreadAnswers, unreadNews, useRoute } from './lib';
 import { Button } from './ui';
 import NewsCards from './NewsCards';
 import Login from './pages/Login';
@@ -10,10 +10,15 @@ import Leaderboard from './pages/Leaderboard';
 import Profile from './pages/Profile';
 import News from './pages/News';
 import Bugs from './pages/Bugs';
+import Questions from './pages/Questions';
 
 const Admin = lazy(() => import('./pages/Admin')); // recruits never download this
 
 const HOME = 'era:home';
+/** Everything that may slide in as a card, newest first. */
+const postsOf = ({ news = [], questions = [] }) => [...news, ...questions.filter((q) => q.answer).map((q) => (
+  { id: `answer-${q.id}`, by: q.by, publish_at: q.answered_at, title: 'Your question was answered', body: q.answer, href: '#/questions' }))]
+  .sort((a, b) => new Date(b.publish_at) - new Date(a.publish_at));
 
 export default function App() {
   const [home, setHome] = useState(() => cache.get(HOME)); // last visit, shown while we refetch
@@ -81,15 +86,15 @@ export default function App() {
   }, []);
 
   const [cards, setCards] = useState([]);
-  const known = useRef(null); // announcements already on screen
-  const news = home?.news;
+  const known = useRef(null); // announcements and answers already on screen
+  const posts = useMemo(() => home && postsOf(home), [home]);
   useEffect(() => {
-    const fresh = known.current ? (news ?? []).filter((n) => !known.current.has(n.id)).map((n) => n.id) : [];
+    const fresh = known.current ? (posts ?? []).filter((n) => !known.current.has(n.id)).map((n) => n.id) : [];
     if (fresh.length && !location.hash.startsWith('#/admin')) setCards((c) => [...c, ...fresh.reverse()].slice(-3));
-    known.current = news ? new Set(news.map((n) => n.id)) : null;
-  }, [news]);
+    known.current = posts ? new Set(posts.map((n) => n.id)) : null;
+  }, [posts]);
   const closeCard = useCallback((id) => setCards((c) => c.filter((x) => x !== id)), []);
-  const shown = cards.map((id) => news?.find((n) => n.id === id)).filter(Boolean); // edits show, deleted ones go
+  const shown = cards.map((id) => posts?.find((n) => n.id === id)).filter(Boolean); // edits show, deleted ones go
 
   const signOut = useCallback(async () => {
     await (await backend()).signOut();
@@ -97,7 +102,7 @@ export default function App() {
     location.hash = '';
   }, [leave]);
 
-  const value = useMemo(() => ({ news: [], ...home, refresh, say, signOut }), [home, refresh, say, signOut]);
+  const value = useMemo(() => ({ news: [], questions: [], ...home, refresh, say, signOut }), [home, refresh, say, signOut]);
 
   if (!isConfigured) {
     return <main className="page narrow"><h1>Recruitment opens soon</h1><p>The portal is not connected to its database yet.</p></main>;
@@ -120,12 +125,13 @@ export default function App() {
 
 function Frame({ home, signOut, problem, onRetry }) {
   const [page = '', arg, arg2] = useRoute();
-  const { me, news = [], bounty } = home; // both missing in a copy saved by an older version
+  const { me, news = [], questions = [], bounty } = home; // missing in a copy saved by an older version
   const unread = page === 'news' ? 0 : unreadNews(news).length;
+  const answers = page === 'questions' ? 0 : unreadAnswers(questions).length;
   const newcomer = !me.full_name && !me.is_admin;
 
   const links = [
-    ...(newcomer ? [] : [['', 'Tasks'], ['leaderboard', 'Leaderboard'], ['news', `News${unread ? ` (${unread})` : ''}`], ...(bounty ? [['bugs', 'Bug bounty']] : []), ['profile', 'Profile']]),
+    ...(newcomer ? [] : [['', 'Tasks'], ['leaderboard', 'Leaderboard'], ['news', `News${unread ? ` (${unread})` : ''}`], ['questions', `Q&A${answers ? ` (${answers})` : ''}`], ...(bounty ? [['bugs', 'Bug bounty']] : []), ['profile', 'Profile']]),
     ...(me.is_admin ? [['admin', 'Admin']] : []),
   ];
   const current = page === 'task' ? '' : page;
@@ -136,6 +142,7 @@ function Frame({ home, signOut, problem, onRetry }) {
   else if (page === 'leaderboard') view = <Leaderboard task={arg ? Number(arg) : null} />;
   else if (page === 'news') view = <News />;
   else if (page === 'bugs') view = <Bugs />;
+  else if (page === 'questions') view = <Questions key={arg} task={Number(arg)} />;
   else if (page === 'admin' && me.is_admin) view = <Suspense fallback={<div className="blank" />}><Admin tab={arg || 'review'} id={arg2} /></Suspense>;
   else view = <Tasks />;
 

@@ -4,7 +4,7 @@ import { Prose } from './ui';
 
 const STAY = 15000;
 
-/** New announcements slide in from the side with their full text, newest at the bottom. */
+/** New announcements, and answers to this person's questions, slide in from the side with their full text, newest at the bottom. */
 export default function NewsCards({ items, onClose }) {
   return <div className="cards" role="status">{items.map((n) => <Card key={n.id} item={n} onClose={onClose} />)}</div>;
 }
@@ -30,11 +30,11 @@ function Card({ item, onClose }) {
         <span className="brand-loop" aria-hidden="true" />
         <b>{item.by || 'ERA'}</b>
         <small>{when(item.publish_at)}</small>
-        <button type="button" aria-label="Close announcement" onClick={() => setGoing(true)}>×</button>
+        <button type="button" aria-label="Close" onClick={() => setGoing(true)}>×</button>
       </header>
       <h2>{item.title}</h2>
       {item.body && <div className="card-body"><Prose text={item.body} /></div>}
-      <a href="#/news" onClick={() => setGoing(true)}>All news</a>
+      <a href={item.href ?? '#/news'} onClick={() => setGoing(true)}>{item.href ? 'Open Q&A' : 'All news'}</a>
     </article>
   );
 }
