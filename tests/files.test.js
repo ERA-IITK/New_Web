@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 import { makeDb, addUser, rpc } from '../tools/demo/db.js';
-import { connectDrive, files } from '../supabase/functions/files/files.js';
+import { createServer } from 'node:http';
+import { createClient } from '@supabase/supabase-js';
+import { connectDrive, files, signInWith } from '../supabase/functions/files/files.js';
 import { problemWith } from '../supabase/functions/files/check.js';
 import { cleanJpeg, cleanPng, cleanZip, prepare } from '../src/recruit/clean.js';
 
@@ -161,6 +163,22 @@ test('40 files a person; unfinished ones count for a day', async () => {
   assert.equal((await start(asha)).status, 200);
   await db.query("update public.uploads set drive_id = path where user_id = $1 and path like 'p%'", [asha]);
   assert.match((await start(asha)).body.error, /all 40/);
+});
+
+test('the real Supabase library sends the sign-in once, for the person and for their questions to the database', async () => {
+  const seen = [];
+  const server = createServer((req, res) => {
+    seen.push(`${req.url} ${req.headers.authorization} ${req.headers.apikey}`);
+    res.setHeader('content-type', 'application/json');
+    res.end(req.headers.authorization === 'Bearer asha-token' ? '{"id":"asha"}' : '{}');
+  });
+  await new Promise((done) => { server.listen(0, '127.0.0.1', done); });
+  try {
+    const { id, person } = await signInWith(createClient, `http://127.0.0.1:${server.address().port}`, 'public-key')('asha-token');
+    assert.equal(id, 'asha');
+    await person.rpc('upload_start', {});
+    assert.deepEqual(seen, ['/auth/v1/user Bearer asha-token public-key', '/rest/v1/rpc/upload_start Bearer asha-token public-key']);
+  } finally { server.closeAllConnections(); server.close(); }
 });
 
 test('browsers cannot touch the list of files or claim that one arrived', async () => {

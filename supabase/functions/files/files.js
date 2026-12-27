@@ -79,6 +79,14 @@ export async function files(req, { drive, server, signIn, fetch = globalThis.fet
   }
 }
 
+/** Finds out who a token belongs to. `person` asks the database with that person's own rights. */
+export const signInWith = (createClient, url, key) => async (token) => {
+  // The capital A matters: supabase-js adds its own "Authorization", and with both spellings Supabase refuses everyone.
+  const person = createClient(url, key, { auth: { persistSession: false }, global: { headers: { Authorization: `Bearer ${token}` } } });
+  const { data } = await person.auth.getUser(token);
+  return { id: data?.user?.id, person };
+};
+
 /** Google gives short passes to the script in the team's account (doPost in tools/backup/Code.gs), and that hands them to us. */
 export function connectDrive({ address, password, fetch = globalThis.fetch, now = Date.now, wait = (ms) => new Promise((done) => { setTimeout(done, ms); }) }) {
   let pass, until = 0; // kept for 20 minutes, and renewed at once if Google refuses it
