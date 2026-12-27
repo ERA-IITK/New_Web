@@ -28,7 +28,9 @@ export default () => {
         'form-action': "'self'",
       };
       const content = Object.entries(rules).map(([k, v]) => `${k} ${v}`).join('; ');
-      return html.replace('<meta charset="UTF-8" />', `$&\n    <meta http-equiv="Content-Security-Policy" content="${content}" />`);
+      // The portal talks to these at once, so connect while its scripts are still on their way.
+      const early = portal ? [database && `${database.split(' ')[0]}" crossorigin`, human && `${human.trim()}"`].filter(Boolean).map((to) => `\n    <link rel="preconnect" href="${to} />`).join('') : '';
+      return html.replace('<meta charset="UTF-8" />', `$&\n    <meta http-equiv="Content-Security-Policy" content="${content}" />${early}`);
     },
   };
 };

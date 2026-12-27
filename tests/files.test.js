@@ -311,3 +311,8 @@ test('before sending: cleaned, or refused in the browser', async () => {
   assert.equal(await prepare(pdf, 'pdf', 10 * MB), pdf);
   await assert.rejects(prepare(new File(['MZ'], 'a.pdf'), 'pdf', 10 * MB), /not a real PDF file/);
 });
+
+test('files: browsers may remember for two hours that the portal is allowed to ask', async () => {
+  const res = await files(new Request('https://x/files', { method: 'OPTIONS' }), {});
+  assert.equal(res.headers.get('access-control-max-age'), '7200');
+});

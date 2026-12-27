@@ -48,13 +48,23 @@ export default function App() {
   const load = useCallback(async () => {
     setProblem('');
     try {
-      if (await (await backend()).signedIn()) await refresh();
-      else leave();
+      if (await (await backend()).signedIn()) return await refresh();
+      leave();
     } catch (e) {
       if (/not signed in|jwt/i.test(e.message) || e.code === '42501') { await (await backend()).signOut(); leave(); }
       else setProblem(e.message);
     }
+    return undefined;
   }, [refresh, leave]);
+
+  /**
+   * After something was saved: shows what the server has just confirmed, and fetches the rest in the background.
+   * Nobody has to wait for that. If it fails, the bar at the top says so. Gives the new data, or nothing.
+   */
+  const change = useCallback((fn) => {
+    if (fn) setHome((h) => h && fn(h));
+    return load();
+  }, [load]);
 
   useEffect(() => {
     if (!isConfigured) return undefined;
@@ -106,7 +116,7 @@ export default function App() {
     location.hash = '';
   }, [leave]);
 
-  const value = useMemo(() => ({ news: [], questions: [], ...home, refresh, say, signOut }), [home, refresh, say, signOut]);
+  const value = useMemo(() => ({ news: [], questions: [], ...home, refresh, change, say, signOut }), [home, refresh, change, say, signOut]);
 
   if (!isConfigured) {
     return <main className="page narrow"><h1>Recruitment opens soon</h1><p>The portal is not connected to its database yet.</p></main>;
@@ -121,7 +131,7 @@ export default function App() {
   return (
     <Portal.Provider value={value}>
       <Frame home={home} signOut={signOut} problem={problem} onRetry={load}
-        choose={(codeUsed || home.me.has_password === false) && <ChoosePassword onDone={async () => { await refresh(); setCodeUsed(false); }} />} />
+        choose={(codeUsed || home.me.has_password === false) && <ChoosePassword onDone={(saved) => { setCodeUsed(false); if (saved) change((h) => ({ ...h, me: { ...h.me, has_password: true } })); }} />} />
       <NewsCards items={shown} onClose={closeCard} />
       <div className="toast" role="status" data-on={toast ? '' : undefined}>{toast}</div>
     </Portal.Provider>

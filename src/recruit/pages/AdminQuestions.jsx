@@ -1,11 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { rpc } from '../backend';
-import { useAction, usePortal, when } from '../lib';
+import { go, useAction, usePortal, when } from '../lib';
 import { Button, Field, Problem } from '../ui';
 
 export const questionsWaiting = (data) => (data.questions ?? []).filter((q) => !q.answer).length;
 
-export default function AdminQuestions({ data, refresh, id }) {
+export default function AdminQuestions({ data, change, id }) {
   const [show, setShow] = useState('waiting');
   const all = data.questions ?? []; // missing in a copy saved by an older version
   const list = show === 'waiting' ? all.filter((q) => !q.answer).reverse() : all.filter((q) => show === 'all' || q.is_public);
@@ -14,11 +14,12 @@ export default function AdminQuestions({ data, refresh, id }) {
   const chosen = all.find((q) => q.id === Number(id || held.current)) ?? list[0];
   held.current = chosen?.id ?? null;
   const [, redraw] = useState();
-  const done = async () => {
-    location.hash = '#/admin/questions';
-    await refresh();
+  /** `now` is what the question looks like from here on, or nothing if it was deleted. */
+  const done = async (now) => {
+    await go('#/admin/questions');
+    change((d) => ({ ...d, questions: d.questions.flatMap((q) => (q.id !== chosen.id ? [q] : now ? [{ ...q, ...now }] : [])) }));
     if (show !== 'waiting') return; // editing a shared answer: stay on it
-    held.current = null; // only now, or a redraw during the refresh would hold the same question again
+    held.current = null; // only after the address changed, or a redraw would hold the same question again
     redraw({});
   };
   return (
@@ -53,7 +54,7 @@ function Answer({ q, data, done }) {
     await rpc('admin_answer_question', {
       p_id: q.id, p_answer: a.answer, p_public: a.is_public, p_shared_question: a.is_public ? a.shared : null, p_pinned: a.is_pinned, p_task: a.task ? Number(a.task) : null,
     });
-    await done();
+    await done({ answer: a.answer, is_public: a.is_public, shared_question: a.is_public ? a.shared : null, is_pinned: a.is_pinned, task_id: a.task ? Number(a.task) : null });
     say(a.is_public ? 'Answered and shared with every recruit.' : `Answered. Only ${q.by} sees it.`);
   });
   const remove = useAction(async () => {

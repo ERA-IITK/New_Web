@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { checkForUpdate } from './updated';
 
 export const Portal = createContext(null);
@@ -16,11 +16,35 @@ export function useRoute() {
   return route;
 }
 
-/** Wraps an async action with busy and error state for the button that started it. */
+/** Opens a page of the portal, and waits until the screen knows about it. */
+export const go = (hash) => (location.hash === hash ? Promise.resolve() : new Promise((done) => {
+  addEventListener('hashchange', () => setTimeout(done), { once: true });
+  location.hash = hash;
+}));
+
+/** Seconds until something is allowed again: [left, start]. */
+export function useCountdown() {
+  const [left, start] = useState(0);
+  useEffect(() => {
+    if (!left) return undefined;
+    const id = setTimeout(() => start(left - 1), 1000);
+    return () => clearTimeout(id);
+  }, [left]);
+  return [left, start];
+}
+export const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+/**
+ * Wraps an async action with busy and error state for the button that started it.
+ * Where several buttons share one action, `is('accepted')` tells which of them was pressed, by what it passed to `run`.
+ */
 export function useAction(fn) {
   const [state, set] = useState({ busy: false, error: '' });
+  const going = useRef(false); // a second press before the button is redrawn does nothing
   const run = async (...args) => {
-    set({ busy: true, error: '' });
+    if (going.current) return false;
+    going.current = true;
+    set({ busy: true, error: '', args });
     try {
       const out = await fn(...args);
       set({ busy: false, error: '' });
@@ -29,9 +53,12 @@ export function useAction(fn) {
       set({ busy: false, error: e.message });
       checkForUpdate(true); // perhaps this page is just too old
       return false;
+    } finally {
+      going.current = false;
     }
   };
-  return { ...state, run, clear: () => set({ busy: false, error: '' }) };
+  const is = (...args) => state.busy && args.length === state.args.length && args.every((a, i) => a === state.args[i]);
+  return { ...state, is, run, clear: () => set({ busy: false, error: '' }) };
 }
 
 const store = (kind) => ({
@@ -59,7 +86,12 @@ export function useCached(key, load) {
     document.addEventListener('visibilitychange', on);
     return () => document.removeEventListener('visibilitychange', on);
   }, [key, refresh]);
-  return { data: state.key === key ? state.data : cache.get(key), error: state.error, refresh };
+  /** Shows what the server has just confirmed, and fetches the rest in the background. */
+  const change = useCallback((fn) => {
+    set((s) => (s.key === key && s.data ? { ...s, data: fn(s.data) } : s));
+    refresh();
+  }, [key, refresh]);
+  return { data: state.key === key ? state.data : cache.get(key), error: state.error, refresh, change };
 }
 
 export const clearCache = () => Object.keys(localStorage).filter((k) => k.startsWith('era:')).forEach((k) => localStorage.removeItem(k));

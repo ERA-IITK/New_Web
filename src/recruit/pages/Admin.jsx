@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { backend, fresh, rpc } from '../backend';
-import { kaggleSlug, kaggleUrl, localTime, useAction, useCached, usePortal, when } from '../lib';
+import { go, kaggleSlug, kaggleUrl, localTime, useAction, useCached, usePortal, when } from '../lib';
 import { Button, Field, FileButton, Problem, Scene } from '../ui';
 import { scenes } from '../ascii';
 import AdminNews from './AdminNews';
@@ -10,7 +10,7 @@ import AdminVisits from './AdminVisits';
 import AdminQuestions, { questionsWaiting } from './AdminQuestions';
 
 export default function Admin({ tab, id }) {
-  const { data, error, refresh } = useCached('era:admin', () => fresh('admin_data'));
+  const { data, error, refresh, change } = useCached('era:admin', () => fresh('admin_data'));
   // New submissions should appear while this page stays open.
   useEffect(() => {
     refresh();
@@ -20,7 +20,7 @@ export default function Admin({ tab, id }) {
   if (!data) return <main className="page">{error ? <Problem>{error}</Problem> : <div className="blank" aria-busy="true" />}</main>;
   const waiting = data.submissions.filter((s) => s.status === 'submitted').length;
   const unanswered = data.messages.filter((m) => !m.is_done).length;
-  const props = { data, refresh, id };
+  const props = { data, refresh, change, id };
   return (
     <main className="page">
       <h1 className="sr-only">Admin</h1>
@@ -37,7 +37,7 @@ export default function Admin({ tab, id }) {
 
 // ───────────────────────── review ─────────────────────────
 
-function Review({ data, refresh, id }) {
+function Review({ data, change, id }) {
   const [show, setShow] = useState('submitted');
   const [taskId, setTaskId] = useState('');
   const tasks = useMemo(() => new Map(data.domains.filter((d) => d.task).map((d) => [d.task.id, { ...d.task, domain: d.name }])), [data]);
@@ -50,13 +50,13 @@ function Review({ data, refresh, id }) {
   const filter = (set) => (e) => { held.current = null; set(e.target.value); if (id) location.hash = '#/admin/review'; };
 
   const [, redraw] = useState();
-  const next = async () => {
+  const next = async (result) => {
     const i = list.findIndex((s) => s.id === chosen.id);
     const after = list[i + 1] ?? list.find((s) => s.id !== chosen.id);
-    location.hash = `#/admin/review${after ? `/${after.id}` : ''}`;
-    await refresh();
+    await go(`#/admin/review${after ? `/${after.id}` : ''}`);
+    change((d) => ({ ...d, submissions: d.submissions.map((s) => (s.id === chosen.id ? { ...s, ...result } : s)) }));
     if (after) return;
-    held.current = null; // only now, or a redraw during the refresh would hold the same entry again
+    held.current = null; // only after the address changed, or a redraw would hold the same entry again
     redraw({});
   };
 
@@ -95,9 +95,10 @@ function Reviewer({ sub, task, person, onDone }) {
   const [feedback, setFeedback] = useState(sub.feedback);
   const [older, setOlder] = useState([]);
   const save = useAction(async (status) => {
-    await rpc('admin_review', { p_id: sub.id, p_status: status, p_score: status === 'reviewed' ? Number(score) : null, p_feedback: feedback });
+    const result = { status, score: status === 'reviewed' ? Number(score) : null };
+    await rpc('admin_review', { p_id: sub.id, p_status: status, p_score: result.score, p_feedback: feedback });
     say(status === 'reviewed' ? `Saved ${score} for ${person?.full_name ?? 'this entry'}.` : 'Sent back.');
-    await onDone();
+    await onDone({ ...result, feedback });
   });
   useEffect(() => {
     if (sub.attempt > 1) rpc('admin_attempts', { p_user: sub.user_id, p_task: sub.task_id }).then((a) => setOlder(a.filter((x) => x.id !== sub.id)), () => {});
@@ -123,8 +124,8 @@ function Reviewer({ sub, task, person, onDone }) {
         <Field label="Feedback" hint="The recruit sees this."><textarea rows="5" value={feedback} onChange={(e) => setFeedback(e.target.value)} /></Field>
         <Problem>{save.error}</Problem>
         <div className="row">
-          <Button type="submit" busy={save.busy} disabled={!valid} title="Ctrl + Enter">Save and open next</Button>
-          <Button quiet busy={save.busy} disabled={!feedback.trim()} onClick={() => save.run('returned')}>Send back for changes</Button>
+          <Button type="submit" busy={save.is('reviewed')} disabled={save.busy || !valid} title="Ctrl + Enter">Save and open next</Button>
+          <Button quiet busy={save.is('returned')} disabled={save.busy || !feedback.trim()} onClick={() => save.run('returned')}>Send back for changes</Button>
         </div>
         <p className="hint">Sending back needs feedback. A mandatory task that is sent back locks their leaderboard until they resubmit.</p>
       </form>
@@ -162,20 +163,22 @@ function TaskEditor({ data, refresh, id }) {
 }
 
 function DomainForm({ domain, refresh }) {
-  const { say, refresh: refreshHome } = usePortal();
+  const { say, change: refreshHome } = usePortal();
   const [d, setD] = useState({ ...domain, task: { ...blank.task, ...domain.task } });
   const t = d.task;
   const set = (k) => (e) => setD({ ...d, [k]: e.target.value });
   const setT = (k, v) => setD({ ...d, task: { ...t, [k]: v } });
   const save = useAction(async () => {
     const id = await rpc('admin_save_domain', { p: { ...d, task: { ...t, kaggle_slug: kaggleSlug(t.kaggle_slug ?? '') } } });
-    await Promise.all([refresh(), refreshHome()]);
     say('Saved.');
-    if (!domain.id) location.hash = `#/admin/tasks/${id}`;
+    const all = Promise.all([refresh(), refreshHome()]);
+    if (domain.id) return;
+    await all; // the new one has to be in the list before it can be opened
+    location.hash = `#/admin/tasks/${id}`;
   });
   const sync = useAction(async () => {
     const { synced } = await (await backend()).syncKaggle(domain.task.id);
-    await refresh();
+    refresh();
     if (!synced.length) return say('Already copied within the last minute.');
     if (synced[0].teams === null) throw new Error(synced[0].message);
     return say(`Copied ${synced[0].teams} teams from Kaggle.`);
@@ -228,8 +231,8 @@ function DomainForm({ domain, refresh }) {
 
 // ───────────────────────── recruits ─────────────────────────
 
-function People({ data, refresh }) {
-  const { me, say, is_open: isOpen, refresh: reload } = usePortal();
+function People({ data, change }) {
+  const { me, say, is_open: isOpen, change: changeHome } = usePortal();
   const [q, setQ] = useState('');
   const [email, setEmail] = useState('');
   const tasks = data.domains.filter((d) => d.task?.is_published).map((d) => ({ ...d.task, domain: d.name }));
@@ -255,13 +258,14 @@ function People({ data, refresh }) {
   const setAdmin = useAction(async (who, on) => {
     await rpc('admin_set_admin', { p_email: who, p_on: on });
     setEmail('');
-    await refresh();
+    const other = data.admins.filter((a) => a !== who.trim().toLowerCase());
+    change((all) => ({ ...all, admins: on ? [...other, who.trim().toLowerCase()].sort() : other }));
     say(on ? `${who} is an admin now.` : `${who} is no longer an admin.`);
   });
 
   const setOpen = useAction(async (open) => {
     await rpc('admin_set_open', { p_open: open });
-    await reload();
+    changeHome((h) => ({ ...h, is_open: open }));
     say(open ? 'Open. Anyone with an IITK email can sign in now.' : 'Closed. Only admins can sign in now.');
   });
 
@@ -293,10 +297,10 @@ function People({ data, refresh }) {
       <p className="hint">* mandatory</p>
       <section className="admins">
         <h2>Admins</h2>
-        <ul>{data.admins.map((a) => <li key={a}>{a} {a !== me.email && <button type="button" className="plain" disabled={setAdmin.busy} onClick={() => setAdmin.run(a, false)}>Remove</button>}</li>)}</ul>
+        <ul>{data.admins.map((a) => <li key={a}>{a} {a !== me.email && <button type="button" className="plain" disabled={setAdmin.busy} aria-busy={setAdmin.is(a, false) || undefined} onClick={() => setAdmin.run(a, false)}>Remove</button>}</li>)}</ul>
         <form className="row" onSubmit={(e) => { e.preventDefault(); setAdmin.run(email, true); }}>
           <input type="email" required aria-label="New admin's IITK email" placeholder="name@iitk.ac.in" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <Button type="submit" quiet busy={setAdmin.busy}>Add admin</Button>
+          <Button type="submit" quiet busy={setAdmin.is(email, true)} disabled={setAdmin.busy}>Add admin</Button>
         </form>
         <Problem>{setAdmin.error}</Problem>
       </section>

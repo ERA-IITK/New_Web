@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { rpc } from '../backend';
 import { announcementFor } from '../bounty';
-import { isPast, localTime, useAction, usePortal, when } from '../lib';
+import { go, isPast, localTime, useAction, usePortal, when } from '../lib';
 import { Button, Field, Problem } from '../ui';
 import { NewsItem } from './News';
 
@@ -18,7 +18,7 @@ const drafts = {
   },
 };
 
-export default function AdminNews({ data, refresh, id = 'new' }) {
+export default function AdminNews({ data, change, id = 'new' }) {
   const item = drafts[id]?.(data) ?? data.news.find((n) => n.id === Number(id)) ?? blank;
   return (
     <div className="review">
@@ -37,31 +37,32 @@ export default function AdminNews({ data, refresh, id = 'new' }) {
         </ul>
         {data.news.length === 0 && <p>Nothing announced yet.</p>}
       </div>
-      <Editor key={id} item={item} refresh={refresh} />
+      <Editor key={id} item={item} change={change} />
     </div>
   );
 }
 
-function Editor({ item, refresh }) {
-  const { me, say, refresh: refreshHome } = usePortal();
+function Editor({ item, change }) {
+  const { me, say, change: refreshHome } = usePortal();
   const [n, setN] = useState(item);
   const [later, setLater] = useState(Boolean(item.id) && !isPast(item.publish_at));
   const [sure, setSure] = useState(false);
   const live = Boolean(item.id) && isPast(item.publish_at);
   const set = (k) => (e) => setN({ ...n, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
-  const done = async (text) => { await Promise.all([refresh(), refreshHome()]); say(text); };
+  const done = (text, fn) => { change((d) => ({ ...d, news: fn(d.news) })); refreshHome(); say(text); };
 
   const save = useAction(async () => {
     if (later && isPast(n.publish_at)) throw new Error('That time has already passed. Pick a later one or post now.');
     const at = later ? n.publish_at : live ? item.publish_at : null; // null = now, on the server's clock
     const id = await rpc('admin_save_news', { p: { ...n, publish_at: at } });
-    await done(later ? `Scheduled for ${when(n.publish_at)}.` : live ? 'Updated.' : 'Posted.');
+    const now = { ...n, id, publish_at: at ?? new Date(Date.now() - 1000).toISOString(), posted_by: n.posted_by ?? me.email };
+    done(later ? `Scheduled for ${when(n.publish_at)}.` : live ? 'Updated.' : 'Posted.', (news) => [now, ...news.filter((x) => x.id !== id)].sort((x, y) => new Date(y.publish_at) - new Date(x.publish_at)));
     location.hash = `#/admin/news/${id}`;
   });
   const remove = useAction(async () => {
     await rpc('admin_delete_news', { p_id: item.id });
-    location.hash = '#/admin/news/new';
-    await done('Deleted.');
+    await go('#/admin/news/new');
+    done('Deleted.', (news) => news.filter((x) => x.id !== item.id));
   });
 
   return (

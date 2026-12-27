@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { rpc } from '../backend';
-import { useAction, usePortal, when } from '../lib';
+import { go, useAction, usePortal, when } from '../lib';
 import { Button, Problem } from '../ui';
 
-export default function AdminMessages({ data, refresh, id }) {
+export default function AdminMessages({ data, change, id }) {
   const [all, setAll] = useState(false);
   const list = data.messages.filter((m) => all || !m.is_done);
   const chosen = data.messages.find((m) => m.id === Number(id)) ?? list[0];
@@ -22,24 +22,24 @@ export default function AdminMessages({ data, refresh, id }) {
           ))}
         </ul>
       </div>
-      {chosen && <Message key={chosen.id} m={chosen} refresh={refresh} />}
+      {chosen && <Message key={chosen.id} m={chosen} change={change} />}
     </div>
   );
 }
 
-function Message({ m, refresh }) {
+function Message({ m, change }) {
   const { say } = usePortal();
   const [sure, setSure] = useState(false);
   const mark = useAction(async () => {
     await rpc('admin_mark_message', { p_id: m.id, p_done: !m.is_done });
-    location.hash = '#/admin/messages';
-    await refresh();
+    await go('#/admin/messages');
+    change((d) => ({ ...d, messages: d.messages.map((x) => (x.id === m.id ? { ...x, is_done: !m.is_done } : x)) }));
     say(m.is_done ? 'Moved back to the list.' : 'Marked as answered.');
   });
   const remove = useAction(async () => {
     await rpc('admin_delete_message', { p_id: m.id });
-    location.hash = '#/admin/messages';
-    await refresh();
+    await go('#/admin/messages');
+    change((d) => ({ ...d, messages: d.messages.filter((x) => x.id !== m.id) }));
     say('Deleted.');
   });
   return (

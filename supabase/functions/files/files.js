@@ -13,6 +13,7 @@ const UPLOAD = 'https://www.googleapis.com/upload/drive/v3/files?uploadType=resu
 const cors = {
   'access-control-allow-origin': '*',
   'access-control-allow-headers': 'authorization, apikey, content-type, x-client-info',
+  'access-control-max-age': '7200', // or browsers ask for permission again before every request
 };
 const json = (body, status = 200) => Response.json(body, { status, headers: cors });
 const refuse = (message, status = 400) => Object.assign(new Error(message), { status });

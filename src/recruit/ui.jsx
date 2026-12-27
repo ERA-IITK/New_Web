@@ -74,6 +74,7 @@ export function Field({ label, hint, children }) {
   return <label className="field"><span>{label}</span>{children}{hint && <small>{hint}</small>}</label>;
 }
 
+/** `busy` shows that it is working. Give the other buttons of the same action only `disabled`. */
 export function Button({ busy, children, quiet, ...rest }) {
   return <button type="button" className={quiet ? 'quiet' : 'solid'} aria-busy={busy || undefined} {...rest} disabled={busy || rest.disabled}>{children}</button>;
 }

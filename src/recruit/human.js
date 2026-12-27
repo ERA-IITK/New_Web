@@ -17,6 +17,7 @@ const load = () => (script ??= new Promise((done, fail) => {
 /**
  * Put `box` on an empty div. `prove(send)` calls `send` with a proof that works once, or with nothing if there is none.
  * If `send` fails, the next proof is fetched at once, so it is ready when the person tries again.
+ * After it worked, call `warm()` shortly before another one may be needed. It takes a few seconds, and lasts five minutes.
  */
 export function useHuman() {
   const box = useRef(null);
@@ -47,18 +48,21 @@ export function useHuman() {
     return () => { left = true; settle(); mine.remove?.(); };
   }, []);
 
+  const warm = useCallback(() => {
+    const mine = now.current;
+    if (mine.used) { mine.used = false; mine.again?.(); }
+  }, []);
   const prove = useCallback(async (send) => {
     const mine = now.current;
     if (!KEY || mine.failed) return send(); // without a proof Supabase says no, and we show why
-    const renew = () => { if (mine.used) { mine.used = false; mine.again?.(); } };
     if (!mine.proof) {
-      renew();
+      warm();
       await new Promise((tell) => { mine.waiting.push(tell); setTimeout(tell, PATIENCE); });
     }
     const { proof } = mine;
     mine.proof = null;
     mine.used = true;
-    try { return await send(proof ?? undefined); } catch (e) { renew(); throw e; }
-  }, []);
-  return { box, asking, prove };
+    try { return await send(proof ?? undefined); } catch (e) { warm(); throw e; }
+  }, [warm]);
+  return { box, asking, prove, warm };
 }

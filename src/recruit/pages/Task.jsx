@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { backend, extension, rpc, TYPES } from '../backend';
 import { cache, isPast, kaggleUrl, kaggleUser, statusOf, useAction, usePortal, when } from '../lib';
 import { Button, Field, FileButton, Problem, Prose, Scene } from '../ui';
@@ -38,18 +38,33 @@ export default function Task({ id }) {
 }
 
 function Submit({ task }) {
-  const { refresh, say } = usePortal();
+  const { change, say } = usePortal();
   const draftKey = `era:draft:${task.id}`;
   const [draft, setDraft] = useState(() => cache.get(draftKey) ?? { link: '', note: '' });
   const [file, setFile] = useState(null);
   const edit = (k) => (e) => { const d = { ...draft, [k]: e.target.value }; setDraft(d); cache.set(draftKey, d); };
+
+  // The link is looked at as soon as it is typed, so that Submit does not have to wait for Google or GitHub.
+  const looked = useRef({});
+  const look = (link) => {
+    const { of, at, answer } = looked.current;
+    if (of === link && Date.now() - at < 30 * 60000) return answer; // the server remembers it for an hour
+    const mine = { of: link, at: Date.now(), answer: backend().then((b) => b.checkLink(link)) };
+    looked.current = mine;
+    mine.answer.catch(() => { if (looked.current === mine) looked.current = {}; }); // they may share it now, so look again next time
+    return mine.answer;
+  };
+  const lookEarly = () => {
+    const link = draft.link.trim();
+    if (link && !readLink(link).problem) look(link).catch(() => {}); // Submit says what is wrong
+  };
 
   const send = useAction(async () => {
     const link = draft.link.trim();
     if (link) {
       const { problem } = readLink(link);
       if (problem) throw new Error(problem);
-      await (await backend()).checkLink(link);
+      await look(link);
     }
     let path = null;
     if (file) {
@@ -66,15 +81,15 @@ function Submit({ task }) {
     cache.set(draftKey, null);
     setDraft({ link: '', note: '' });
     setFile(null);
-    const after = await refresh();
-    say(after.unlocked && !task.done ? 'Submitted. The leaderboard is open to you now.' : 'Submitted.');
+    say('Submitted.');
+    change().then((after) => after?.unlocked && !task.done && say('Submitted. The leaderboard is open to you now.'));
   });
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); send.run(); }}>
       {/* BACKUP hint: GitHub, Drive, Onshape or anything we can open. Check that it is shared. */}
       <Field label="Link" hint="Google Drive or GitHub only. In Drive, share it with Anyone with the link. On GitHub, make the repository public. Do not change, lock or delete it until the results are out.">
-        <input type="url" value={draft.link} onChange={edit('link')} placeholder="https://" />
+        <input type="url" value={draft.link} onChange={edit('link')} onBlur={lookEarly} placeholder="https://" />
       </Field>
       <Field label="File" hint="PDF, ZIP, PNG or JPG, up to 10 MB. Place and camera details are removed from pictures, and system files from ZIPs.">
         <input type="file" key={file ? 'has' : 'none'} accept=".pdf,.zip,.png,.jpg,.jpeg" onChange={(e) => e.target.files[0] && setFile(e.target.files[0])} hidden={Boolean(file)} />
@@ -93,14 +108,14 @@ function Submit({ task }) {
 }
 
 function Kaggle({ task }) {
-  const { me, refresh, say } = usePortal();
+  const { me, refresh, change, say } = usePortal();
   const [name, setName] = useState(me.kaggle_username ?? '');
   const linked = me.kaggle_username && kaggleUser(name) === me.kaggle_username;
 
   const link = useAction(async () => {
     await rpc('save_profile', { p_full_name: me.full_name, p_roll_no: me.roll_no, p_kaggle_username: kaggleUser(name) });
     setName(kaggleUser(name));
-    await refresh();
+    change((h) => ({ ...h, me: { ...h.me, kaggle_username: kaggleUser(name) } }));
     say('Kaggle account linked.');
   });
   const check = useAction(async () => {

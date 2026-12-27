@@ -36,7 +36,7 @@ const Topics = ({ general }) => {
 };
 
 function Ask({ about, shared }) {
-  const { refresh, say } = usePortal();
+  const { change, say } = usePortal();
   const [text, setText] = useState(() => cache.get(DRAFT) ?? '');
   const [topic, setTopic] = useState(about ?? '');
   const alike = similar(shared, text);
@@ -44,7 +44,7 @@ function Ask({ about, shared }) {
   const send = useAction(async () => {
     await rpc('ask_question', { p_question: text, p_task: topic ? Number(topic) : null });
     write('');
-    await refresh();
+    change();
     say('Asked. The answer will show up here.');
   });
   return (

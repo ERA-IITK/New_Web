@@ -41,7 +41,7 @@ const DRAFT = 'era:draft:bug';
 const blank = { area: 'website', title: '', steps: '', link: '', fix: '', security: false };
 
 function Report({ late }) {
-  const { refresh, say } = usePortal();
+  const { change, say } = usePortal();
   const [f, setF] = useState(() => cache.get(DRAFT) ?? blank);
   const [agreed, setAgreed] = useState(false);
   const set = (k, v) => { const n = { ...f, [k]: v }; setF(n); cache.set(DRAFT, n); };
@@ -50,7 +50,7 @@ function Report({ late }) {
     cache.set(DRAFT, null);
     setF(blank);
     setAgreed(false);
-    await refresh();
+    change();
     say('Reported. We will check it soon.');
   });
   return (
@@ -119,13 +119,13 @@ function OpenBug({ bug, canFix, sent }) {
 }
 
 function FixForm({ bug }) {
-  const { refresh, say } = usePortal();
+  const { change, say } = usePortal();
   const [open, setOpen] = useState(false);
   const [link, setLink] = useState('');
   const send = useAction(async () => {
     await rpc('submit_fix', { p_bug: bug.id, p_link: link });
-    await refresh();
     say('Fix sent.');
+    await change(); // then this form goes away
   });
   if (!open) return <p><button type="button" className="plain" onClick={() => setOpen(true)}>Add a fix</button></p>;
   return (

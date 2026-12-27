@@ -44,7 +44,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .solid:hover:not(:disabled) { background: var(--blue); color: var(--ink); }
 .quiet:hover:not(:disabled), .button:hover { background: var(--ink); color: #fff; }
 button:disabled { cursor: default; opacity: .45; }
-button[aria-busy] { cursor: progress; opacity: .7; }
+button[aria-busy] { cursor: progress; opacity: .8; }
+button[aria-busy]::before { content: ''; flex: none; display: inline-block; width: .9em; height: .9em; margin-right: .6em; vertical-align: -.1em; border: 2px solid; border-right-color: transparent; border-radius: 50%; animation: turn .7s linear infinite; }
+@keyframes turn { to { rotate: 1turn; } }
+.solid:active:not(:disabled), .quiet:active:not(:disabled), .button:active { translate: 0 2px; } /* answers the finger at once */
 .plain { background: none; border: 0; padding: 8px 0; color: var(--blue-ink); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; text-align: left; overflow-wrap: anywhere; }
 .plain:disabled { color: var(--soft); text-decoration: none; opacity: 1; }
 input:not([type=radio], [type=checkbox], [type=file]), select, textarea {

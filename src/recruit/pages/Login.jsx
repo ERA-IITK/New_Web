@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { backend, isDemo, rpc } from '../backend';
-import { useAction } from '../lib';
+import { clock, useAction, useCountdown } from '../lib';
+import { GAP } from '../Password';
 import { useHuman } from '../human';
 import { Button, LogoLoop, Problem, Scene } from '../ui';
 import { NewsItem } from './News';
@@ -8,21 +9,19 @@ import Film from '../Film';
 import { filmOfTheVisit, FILMS } from '../films';
 import frames from '../art/logo-loop.txt?raw';
 
-const GAP = 300; // seconds between two codes for one person. The same number is set in Supabase, under Authentication > Emails > SMTP
-const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-
 /** Password first. Codes by email are for signing up and for a forgotten password. */
 export default function Login({ onDone }) {
   const [typed, setTyped] = useState('');
   const [step, setStep] = useState('password'); // password | code (ask for one) | sent
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
-  const [wait, setWait] = useState(0);
+  const [wait, setWait] = useCountdown();
   const [news, setNews] = useState([]);
   const film = filmOfTheVisit();
   const [closed, setClosed] = useState(false);
   const codeBox = useRef();
   const human = useHuman();
+  const { warm } = human;
   // People type either "asha" or "asha@iitk.ac.in". Keep what they type and read it here.
   const [name, domain] = typed.split('@');
   const email = `${name}@iitk.ac.in`;
@@ -32,11 +31,7 @@ export default function Login({ onDone }) {
     rpc('public_news').then((n) => setNews(n ?? []), () => {});
     rpc('portal_open').then((open) => setClosed(open === false), () => {});
   }, []);
-  useEffect(() => {
-    if (!wait) return undefined;
-    const id = setTimeout(() => setWait(wait - 1), 1000);
-    return () => clearTimeout(id);
-  }, [wait]);
+  useEffect(() => { if (wait === 10) warm(); }, [wait, warm]); // so that "Send again" does not wait for it
 
   const checkEmail = () => {
     if (domain && domain !== 'iitk.ac.in') throw new Error('Only @iitk.ac.in addresses can sign in.');
@@ -64,7 +59,7 @@ export default function Login({ onDone }) {
     await (await backend()).verify(email, value);
     await onDone(true);
   });
-  const go = (to) => () => { enter.clear(); send.clear(); verify.clear(); setStep(to); };
+  const go = (to) => () => { enter.clear(); send.clear(); verify.clear(); warm(); setStep(to); };
   const emailField = (
     <label className="field" htmlFor="email"><span>IITK email</span>
       <span className="suffixed">
@@ -126,7 +121,7 @@ export default function Login({ onDone }) {
             <Problem>{verify.error || send.error}</Problem>
             <Button type="submit" busy={verify.busy} disabled={code.length < 6}>{verify.busy ? 'Signing in' : 'Sign in'}</Button>
             <div className="row">
-              <button type="button" className="plain" disabled={wait > 0 || send.busy} onClick={() => send.run()}>{wait ? `Send again in ${clock(wait)}` : 'Send again'}</button>
+              <button type="button" className="plain" disabled={wait > 0 || send.busy} aria-busy={send.busy || undefined} onClick={() => send.run()}>{wait ? `Send again in ${clock(wait)}` : 'Send again'}</button>
               <button type="button" className="plain" onClick={go('code')}>Use another email</button>
             </div>
             {isDemo && <p className="hint">Demo: type any six digits.</p>}

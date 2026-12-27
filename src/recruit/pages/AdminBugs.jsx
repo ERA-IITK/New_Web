@@ -43,8 +43,8 @@ function Judge({ bug: b, bugs, refresh }) {
   const judge = useAction(async (status, severity = 'major') => {
     await rpc('admin_judge_bug', { p_id: b.id, p_status: status, p_severity: severity, p_security: security, p_duplicate_of: twin ? Number(twin) : null, p_note: note });
     location.hash = `#/admin/bugs/${b.id}`; // stay here: there may be a fix to check
-    await refresh();
     say({ accepted: 'Accepted.', duplicate: 'Marked as a duplicate.', rejected: 'Not accepted.' }[status]);
+    await refresh(); // the server works out the points
   });
   return (
     <section className="reviewer">
@@ -56,14 +56,14 @@ function Judge({ bug: b, bugs, refresh }) {
       <label className="check"><input type="checkbox" checked={security} onChange={(e) => setSecurity(e.target.checked)} /> Security problem. Stays hidden from other recruits and always earns points.</label>
       <Field label="Note to the reporter" hint="Needed if you do not accept it."><textarea rows="3" value={note} onChange={(e) => setNote(e.target.value)} /></Field>
       <div className="row">
-        <Button busy={judge.busy} onClick={() => judge.run('accepted')}>Accept</Button>
-        <Button quiet busy={judge.busy} onClick={() => judge.run('accepted', 'minor')}>Accept as small</Button>
-        <Button quiet busy={judge.busy} disabled={!note.trim()} onClick={() => judge.run('rejected')}>Do not accept</Button>
+        <Button busy={judge.is('accepted')} disabled={judge.busy} onClick={() => judge.run('accepted')}>Accept</Button>
+        <Button quiet busy={judge.is('accepted', 'minor')} disabled={judge.busy} onClick={() => judge.run('accepted', 'minor')}>Accept as small</Button>
+        <Button quiet busy={judge.is('rejected')} disabled={judge.busy || !note.trim()} onClick={() => judge.run('rejected')}>Do not accept</Button>
       </div>
       {earlier.length > 0 && (
         <div className="row">
           <select aria-label="Earlier report" value={twin} onChange={(e) => setTwin(e.target.value)}><option value="">Same as an earlier report?</option>{earlier.map((x) => <option key={x.id} value={x.id}>{x.id}. {x.title}</option>)}</select>
-          <Button quiet busy={judge.busy} disabled={!twin} onClick={() => judge.run('duplicate')}>Mark as duplicate</Button>
+          <Button quiet busy={judge.is('duplicate')} disabled={judge.busy || !twin} onClick={() => judge.run('duplicate')}>Mark as duplicate</Button>
         </div>
       )}
       <Problem>{judge.error}</Problem>
@@ -77,8 +77,8 @@ function Fix({ fix: f, bug, refresh }) {
   const [reply, setReply] = useState(f.reply);
   const judge = useAction(async (status) => {
     await rpc('admin_judge_fix', { p_id: f.id, p_status: status, p_reply: reply });
-    await refresh();
     say(status === 'accepted' ? 'Fix accepted.' : 'Fix not accepted.');
+    await refresh();
   });
   return (
     <div className="older kaggle-box">
@@ -87,8 +87,8 @@ function Fix({ fix: f, bug, refresh }) {
       {f.note && <p className="quote">{f.note}</p>}
       <Field label="Reply"><input value={reply} onChange={(e) => setReply(e.target.value)} /></Field>
       <div className="row">
-        <Button quiet busy={judge.busy} disabled={bug.status !== 'accepted' || f.status === 'accepted'} onClick={() => judge.run('accepted')}>Accept fix</Button>
-        <Button quiet busy={judge.busy} disabled={!reply.trim() || f.status === 'rejected'} onClick={() => judge.run('rejected')}>Do not accept</Button>
+        <Button quiet busy={judge.is('accepted')} disabled={judge.busy || bug.status !== 'accepted' || f.status === 'accepted'} onClick={() => judge.run('accepted')}>Accept fix</Button>
+        <Button quiet busy={judge.is('rejected')} disabled={judge.busy || !reply.trim() || f.status === 'rejected'} onClick={() => judge.run('rejected')}>Do not accept</Button>
       </div>
       {bug.status !== 'accepted' && <p className="hint">Accept the report before its fix.</p>}
       <Problem>{judge.error}</Problem>
@@ -97,15 +97,16 @@ function Fix({ fix: f, bug, refresh }) {
 }
 
 function Settings({ bounty, refresh }) {
-  const { say, refresh: refreshHome } = usePortal();
+  const { say, change: refreshHome } = usePortal();
   const [b, setB] = useState(bounty);
   const state = useBounty(bounty.is_published ? bounty : null);
   const set = (k, v) => setB({ ...b, [k]: v });
   const saved = b === bounty; // the announcement is written from what is saved, not from what is being typed
   const save = useAction(async () => {
     await rpc('admin_save_bounty', { p: b });
-    await Promise.all([refresh(), refreshHome()]);
     say('Saved.');
+    refresh();
+    refreshHome();
   });
   const num = (k, name, max = 100) => <Field label={name}><input type="number" required min={k === 'report_hours' ? 1 : 0} max={max} value={b[k]} onChange={(e) => set(k, e.target.value)} /></Field>;
   const time = (k, name, hint) => <Field label={name} hint={hint}><input type="datetime-local" required={k === 'starts_at' && b.is_published} value={localTime(b[k])} onChange={(e) => set(k, e.target.value ? new Date(e.target.value).toISOString() : null)} /></Field>;
