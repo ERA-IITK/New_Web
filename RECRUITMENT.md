@@ -60,7 +60,7 @@ Shared answers are grouped by task, with pinned ones on top and a search. While 
 
 People sign up with a code sent to their IITK email, then choose a password of at least 10 characters with a small letter, a capital letter, a number and a symbol. After that they use the password. **Forgot your password?** sends a code again. One person can get a code every 5 minutes.
 
-- **Changing it:** Profile > Change your password. If someone signed in more than a day ago, the portal emails them a code first, so nobody can change it on a laptop left open for days.
+- **Changing it:** Profile > Change your password. It always takes a code from their IITK email, for recruits and admins, and the database refuses the change without one from the last 15 minutes. So nobody can change it on a laptop left open. The same goes for changing one in the Supabase dashboard: use *Forgot your password?* instead.
 - **Admins:** choose your password before recruitment opens. You can then get in even when no codes arrive.
 - A password that someone sets before the address is confirmed is thrown away, so nobody can claim an address that is not theirs.
 - Passwords are kept by Supabase, scrambled. The team cannot see them, and the nightly backup leaves them out. After restoring a backup into a new project, everyone uses *Forgot your password?* once.

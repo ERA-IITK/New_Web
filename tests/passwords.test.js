@@ -1,6 +1,6 @@
 import test, { after, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeDb, addUser, rpc } from '../tools/demo/db.js';
+import { makeDb, addUser, rpc, typeCode } from '../tools/demo/db.js';
 
 let db, asha;
 const has = async (id) => (await rpc(db, id, 'portal_home')).me.has_password;
@@ -24,9 +24,32 @@ test('passwords: the portal knows who still has to choose one', async () => {
   await set(asha, 'hash one');
   assert.equal(await stored(asha), 'hash one');
   assert.equal(await has(asha), true);
+  await typeCode(db, asha);
   await set(asha, 'hash two'); // changing it, and saving a profile, keep it that way
   await rpc(db, asha, 'save_profile', { p_full_name: 'Asha Rao', p_roll_no: '260101', p_kaggle_username: '' });
   assert.equal(await has(asha), true);
+});
+
+test('passwords: changing one takes a code from the last 15 minutes, for admins too', async () => {
+  await db.query("insert into public.admins (email) values ('boss@iitk.ac.in')");
+  for (const email of ['ravi@iitk.ac.in', 'boss@iitk.ac.in']) {
+    const id = await addUser(db, email), other = await addUser(db, `friend-of-${email}`);
+    await db.query('update auth.users set email_confirmed_at = now() where id = $1', [id]);
+    await set(id, 'first'); // nobody gets in without a password except by a code, so the first one needs no other
+    const refused = async () => { await assert.rejects(set(id, 'changed'), /Ask for a new one/); assert.equal(await stored(id), 'first'); };
+    await refused();
+    await typeCode(db, id, 'password'); // signed in just now, but with the password
+    await typeCode(db, other); // someone else's code
+    await refused();
+    await typeCode(db, id);
+    await db.query("update auth.mfa_amr_claims set created_at = now() - interval '16 minutes'");
+    await refused();
+    await typeCode(db, id);
+    await set(id, 'changed');
+    assert.equal(await stored(id), 'changed');
+    await db.query("update auth.mfa_amr_claims set created_at = now() - interval '1 day'");
+    await db.query('update auth.users set encrypted_password = encrypted_password, updated_at = now() where id = $1', [id]); // Supabase saving other things
+  }
 });
 
 test('passwords: never part of what the portal sends or backs up', async () => {

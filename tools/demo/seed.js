@@ -1,4 +1,4 @@
-import { makeDb, addUser, rpc } from './db.js';
+import { makeDb, addUser, rpc, typeCode } from './db.js';
 
 // Invented people, only for the local demo.
 const PEOPLE = ['Asha Rao', 'Kabir Mehta', 'Nila Das', 'Tenzin Dorje', 'Farah Khan', 'Ishaan Pillai', 'Riya Sen', 'Omkar Patil'];
@@ -7,9 +7,11 @@ const teams = []; // the pretend Kaggle competition
 let nextId = 5000;
 const enter = (username, name, score) => teams.push({ team_id: nextId++, team_name: name, members: [username], score, submitted_at: new Date().toISOString() });
 
-export async function login(db, email) {
+export async function login(db, email, withCode = false) {
   const { rows } = await db.query('select id from auth.users where email = $1', [email]);
-  return rows[0]?.id ?? addUser(db, email);
+  const id = rows[0]?.id ?? await addUser(db, email);
+  if (withCode) await typeCode(db, id);
+  return id;
 }
 
 /** Stands in for Supabase saving a password. The demo never sees the text. */

@@ -40,7 +40,7 @@ export default function demo() {
             if (problem) throw new Error(problem);
             return send(200, await rpc(db, null, 'link_checked', { p_user: args.uid, p_link: args.link }, 'service_role'));
           }
-          if (url.pathname === '/login') return send(200, await login(db, args.email));
+          if (url.pathname === '/login') return send(200, await login(db, args.email, args.code));
           if (url.pathname === '/password') { await choosePassword(db, args.uid); return send(200); }
           if (url.pathname === '/sync') return send(200, await demoSync(db, args.task_id));
           const result = await rpc(db, args.uid, args.name, args.args);

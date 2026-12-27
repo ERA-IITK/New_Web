@@ -20,6 +20,9 @@ export async function addUser(db, email) {
   return rows[0].id;
 }
 
+/** What Supabase notes down when someone signs in with a code from their email. */
+export const typeCode = (db, id, method = 'otp') => db.query('with s as (insert into auth.sessions (user_id) values ($1) returning id) insert into auth.mfa_amr_claims (session_id, authentication_method) select id, $2 from s', [id, method]);
+
 /** Run queries exactly as a signed-in browser would: role + user id, then roll back to superuser. */
 export const as = (db, uid, fn, role = 'authenticated') =>
   db.transaction(async (tx) => {

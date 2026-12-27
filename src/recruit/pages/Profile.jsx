@@ -7,6 +7,7 @@ import { PasswordForm } from '../Password';
 export default function Profile({ first }) {
   const { me, refresh, say } = usePortal();
   const [f, setF] = useState({ name: me.full_name, roll: me.roll_no, kaggle: me.kaggle_username ?? '' });
+  const [changing, setChanging] = useState(false);
   const edit = (k) => (e) => setF({ ...f, [k]: e.target.value });
   const save = useAction(async () => {
     await rpc('save_profile', { p_full_name: f.name, p_roll_no: f.roll, p_kaggle_username: kaggleUser(f.kaggle) });
@@ -26,7 +27,7 @@ export default function Profile({ first }) {
         <Problem>{save.error}</Problem>
         <Button type="submit" busy={save.busy}>{first ? 'Go to the tasks' : 'Save'}</Button>
       </form>
-      {!first && <details className="change"><summary>Change your password</summary><PasswordForm label="Save password" onDone={refresh} /></details>}
+      {!first && <details className="change" onToggle={(e) => setChanging(e.currentTarget.open)}><summary>Change your password</summary>{changing && <PasswordForm label="Save password" onDone={refresh} />}</details>}
     </main>
   );
 }

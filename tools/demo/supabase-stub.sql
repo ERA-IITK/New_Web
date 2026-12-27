@@ -4,6 +4,9 @@ create schema auth; create schema storage;
 create table auth.users (id uuid primary key default gen_random_uuid(), email text unique, encrypted_password text, created_at timestamptz, updated_at timestamptz,
   email_confirmed_at timestamptz, instance_id uuid, aud text, role text, raw_app_meta_data jsonb, raw_user_meta_data jsonb,
   confirmation_token text, recovery_token text, email_change text, email_change_token_new text);
+create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users (id) on delete cascade);
+create table auth.mfa_amr_claims (id uuid primary key default gen_random_uuid(), session_id uuid references auth.sessions (id) on delete cascade,
+  authentication_method text, created_at timestamptz not null default now());
 create function auth.uid() returns uuid language sql stable as
   $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
 create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint, allowed_mime_types text[]);

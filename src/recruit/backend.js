@@ -12,7 +12,7 @@ export const isConfigured = Boolean(url && key) || isDemo;
 const plain = (message) => {
   if (/timed out/i.test(message)) return 'This is taking too long. Check your internet and try again.';
   if (/failed to fetch|networkerror|load failed|imported module|importing a module/i.test(message)) return 'No connection. Check your internet and try again.';
-  if (/(token|nonce) has expired or is invalid/i.test(message)) return 'That code is wrong or has expired. Ask for a new one.';
+  if (/token has expired or is invalid/i.test(message)) return 'That code is wrong or has expired. Ask for a new one.';
   if (/invalid login credentials/i.test(message)) return 'Wrong email or password. If you have not signed up yet, get a code first.';
   if (/captcha/i.test(message)) return 'We could not check that you are a person. Reload the page and try again. An ad blocker can cause this.';
   if (/should contain at least one character/i.test(message)) return `That password is too simple. ${RULE}`;
@@ -66,9 +66,14 @@ async function supabaseBackend() {
     sendCode: async (email, captchaToken) => check(await sb.auth.signInWithOtp({ email, options: { captchaToken } })),
     verify: async (email, token) => check(await sb.auth.verifyOtp({ email, token, type: 'email' })),
     signIn: async (email, password, captchaToken) => check(await sb.auth.signInWithPassword({ email, password, options: { captchaToken } })),
-    /** Fails with code reauthentication_needed when the sign-in is over a day old. Then ask for a code and pass it too. */
-    setPassword: async (password, code) => check(await sb.auth.updateUser({ password, ...(code && { nonce: code }) })),
-    sendPasswordCode: async () => check(await sb.auth.reauthenticate()),
+    /** Changing one needs a code (verify) from the last 15 minutes. The database checks that, and Supabase then only says that saving failed. */
+    setPassword: async (password) => {
+      const answer = await sb.auth.updateUser({ password });
+      if (answer.error?.code === 'reauthentication_needed' || /password storage|error updating user/i.test(answer.error?.message)) {
+        throw Object.assign(new Error('Your code is too old now. Ask for a new one.'), { code: 'code_needed' });
+      }
+      return check(answer);
+    },
     signOut: () => sb.auth.signOut({ scope: 'local' }),
     rpc: async (name, args) => check(await sb.rpc(name, args)),
     // Before Drive, kept as a backup:
@@ -120,10 +125,9 @@ async function demoBackend() {
   return {
     signedIn: async () => Boolean(uid()),
     sendCode: async () => {},
-    verify: async (email) => localStorage.setItem('era-demo-uid', await post('login', JSON.stringify({ email }))),
+    verify: async (email) => localStorage.setItem('era-demo-uid', await post('login', JSON.stringify({ email, code: true }))),
     signIn: async (email) => localStorage.setItem('era-demo-uid', await post('login', JSON.stringify({ email }))),
     setPassword: async () => { await post('password', JSON.stringify({ uid: uid() })); }, // never leaves the browser
-    sendPasswordCode: async () => {},
     signOut: async () => localStorage.removeItem('era-demo-uid'),
     rpc: (name, args = {}) => post('rpc', JSON.stringify({ uid: uid(), name, args })),
     upload: (task, file) => post('upload', file, { 'x-task': task, 'x-ext': extension(file.name), 'content-type': TYPES[extension(file.name)], 'x-uid': uid() }),
