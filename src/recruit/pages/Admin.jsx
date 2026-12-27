@@ -49,12 +49,15 @@ function Review({ data, refresh, id }) {
   held.current = chosen?.id ?? null;
   const filter = (set) => (e) => { held.current = null; set(e.target.value); if (id) location.hash = '#/admin/review'; };
 
+  const [, redraw] = useState();
   const next = async () => {
     const i = list.findIndex((s) => s.id === chosen.id);
     const after = list[i + 1] ?? list.find((s) => s.id !== chosen.id);
-    held.current = null;
-    await refresh();
     location.hash = `#/admin/review${after ? `/${after.id}` : ''}`;
+    await refresh();
+    if (after) return;
+    held.current = null; // only now, or a redraw during the refresh would hold the same entry again
+    redraw({});
   };
 
   return (

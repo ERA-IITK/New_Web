@@ -13,7 +13,14 @@ export default function AdminQuestions({ data, refresh, id }) {
   const held = useRef(null);
   const chosen = all.find((q) => q.id === Number(id || held.current)) ?? list[0];
   held.current = chosen?.id ?? null;
-  const done = async () => { held.current = null; await refresh(); location.hash = '#/admin/questions'; };
+  const [, redraw] = useState();
+  const done = async () => {
+    location.hash = '#/admin/questions';
+    await refresh();
+    if (show !== 'waiting') return; // editing a shared answer: stay on it
+    held.current = null; // only now, or a redraw during the refresh would hold the same question again
+    redraw({});
+  };
   return (
     <div className="review">
       <div className="queue">
