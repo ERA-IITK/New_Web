@@ -21,7 +21,7 @@ Without keys, `npm run dev` runs the real database rules on demo data. Any usern
    - Authentication > Emails > SMTP: use a Gmail account with an [app password](https://myaccount.google.com/apppasswords) (`smtp.gmail.com`, port 465), or Brevo (300 a day free).
    - Authentication > Rate limits: raise emails per hour from 30 to about 200.
    - Email templates: put `{{ .Token }}` in **both** *Confirm signup* and *Magic link*, for example `Your ERA code is {{ .Token }}`. Remove the link.
-   - Email provider settings: OTP length 6, minimum password length 10. Leave *Require current password when changing password* off, or people who forgot theirs cannot choose a new one.
+   - Email provider settings: OTP length 6, minimum password length 10, password requirements *Lowercase, uppercase letters, digits and symbols* (the portal's text says the same, in `src/recruit/strong.js`), *Secure password change* on. Leave *Require current password when updating* off, or people who forgot theirs cannot choose a new one.
    - SMTP settings: *Minimum interval per user* 300 seconds. This is the limit on codes for one person, and nobody can get around it.
    - Send yourself a code and check it is not in spam at iitk.ac.in.
 4. **Kaggle sync.** Create an API token at kaggle.com/settings with an account that hosts or has joined the competition, then:
@@ -58,8 +58,9 @@ Shared answers are grouped by task, with pinned ones on top and a search. While 
 
 ## Signing in
 
-People sign up with a code sent to their IITK email, then choose a password of at least 10 characters. After that they use the password. **Forgot your password?** sends a code again. One person can get a code every 5 minutes.
+People sign up with a code sent to their IITK email, then choose a password of at least 10 characters with a small letter, a capital letter, a number and a symbol. After that they use the password. **Forgot your password?** sends a code again. One person can get a code every 5 minutes.
 
+- **Changing it:** Profile > Change your password. If someone signed in more than a day ago, the portal emails them a code first, so nobody can change it on a laptop left open for days.
 - **Admins:** choose your password before recruitment opens. You can then get in even when no codes arrive.
 - A password that someone sets before the address is confirmed is thrown away, so nobody can claim an address that is not theirs.
 - Passwords are kept by Supabase, scrambled. The team cannot see them, and the nightly backup leaves them out. After restoring a backup into a new project, everyone uses *Forgot your password?* once.
