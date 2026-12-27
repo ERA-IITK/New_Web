@@ -31,6 +31,7 @@ before(async () => {
   for (const f of files) await db.query("insert into storage.objects (bucket_id, name) values ('submissions', $1)", [f]);
   await db.query('insert into public.submissions (task_id, user_id, attempt, file_path, score) select id, $1, 1, $2, 7.25 from public.tasks limit 1', [asha, files[0]]);
   await rpc(db, null, 'count_visit', {}, 'anon');
+  await rpc(db, null, 'link_checked', { p_user: asha, p_link: 'https://github.com/asha/work' }, 'service_role');
 });
 
 test('only the server can read a backup, not visitors, recruits or admins', async () => {

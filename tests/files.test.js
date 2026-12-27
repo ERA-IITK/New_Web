@@ -26,6 +26,13 @@ function google() {
       s.sessions.set(at, { meta, type: h['x-upload-content-type'], size: h['x-upload-content-length'], origin: h.origin });
       return [200, '', { location: at }];
     }
+    if (u.pathname.endsWith('/permissions')) {
+      const f = s.files.get(u.pathname.split('/').at(-2));
+      if (!f) return [404, 'File not found'];
+      if (s.noSharing) return [403, 'sharing is not allowed'];
+      (f.shared ??= []).push(JSON.parse(body));
+      return [200, '{}'];
+    }
     if ((o.method ?? 'GET').toUpperCase() === 'POST') return [200, JSON.stringify({ id: add(JSON.parse(body)) })];
     const f = s.files.get(u.pathname.split('/').pop());
     if (!f) return [404, 'File not found'];
@@ -61,7 +68,7 @@ const call = async (uid, body, set = drive) => {
   const res = await files(new Request('https://x/files', {
     method: 'POST', headers: { ...(uid && { authorization: `Bearer ${uid}` }), origin: 'https://era.sntiitk.co.in' }, body: JSON.stringify(body),
   }), { drive: set, server: client(null, 'service_role'), signIn: async (token) => ({ id: token, person: client(token) }) });
-  return { status: res.status, body: body.open && res.ok ? await res.text() : await res.json() };
+  return { status: res.status, body: await res.json() };
 };
 const start = (uid, name = 'My report.pdf', size = 5, task = 1) => call(uid, { start: { task, name, size } });
 const upload = async (uid, content = '%PDF-', name) => {
@@ -82,8 +89,8 @@ before(async () => {
 });
 beforeEach(async () => { await db.exec('delete from public.uploads'); g = google(); await g.load; drive = connect(); });
 
-test('a file goes to Drive, is submitted, and opens for its owner and admins only', async () => {
-  const { path, done } = await upload(asha);
+test('a file goes to Drive, is submitted, and only its owner and admins are told its address', async () => {
+  const { path, id, done } = await upload(asha);
   assert.equal(done.status, 200);
   const [folder, file] = [...g.files.values()];
   assert.equal(folder.name, 'ERA recruit submissions');
@@ -92,9 +99,23 @@ test('a file goes to Drive, is submitted, and opens for its owner and admins onl
 
   await assert.rejects(rpc(db, ravi, 'submit_task', { p_task: 1, p_file_path: path, p_file_name: 'x.pdf' }), /did not upload/);
   await rpc(db, asha, 'submit_task', { p_task: 1, p_file_path: path, p_file_name: 'My report.pdf' });
-  assert.equal((await call(asha, { open: path })).body, '%PDF-');
-  assert.equal((await call(admin, { open: path })).body, '%PDF-');
-  assert.equal((await call(ravi, { open: path })).status, 404);
+  const address = (who) => rpc(db, who, 'upload_drive_id', { p_path: path });
+  assert.deepEqual([await address(asha), await address(admin), await address(ravi)], [id, id, null]);
+  assert.equal((await call(asha, { open: path })).status, 400); // files no longer pass through Supabase
+});
+
+test('only a checked file opens by link, for looking only, and never the folder', async (t) => {
+  const log = t.mock.method(console, 'error', () => {});
+  const good = await upload(asha), bad = await upload(asha, '<html>not a pdf</html>');
+  const waiting = g.put((await start(asha)).body.url, '%PDF-');
+  assert.deepEqual(g.files.get(good.id).shared, [{ type: 'anyone', role: 'reader', allowFileDiscovery: false }]);
+  for (const id of [g.saved.UPLOADS, bad.id, waiting]) assert.equal(g.files.get(id).shared, undefined);
+
+  g.noSharing = true; // the file can still be submitted, and the reason is in the log
+  const { path, id, done } = await upload(asha);
+  assert.equal(done.status, 200);
+  assert.match(log.mock.calls.at(-1).arguments[0], new RegExp(`link of ${id} stays closed.*403`));
+  await rpc(db, asha, 'submit_task', { p_task: 1, p_file_path: path, p_file_name: 'x.pdf' });
 });
 
 test('nothing can be submitted before it has arrived, and only the same file counts', async () => {
@@ -174,13 +195,6 @@ test('a busy Google is asked again, and a deleted folder is made again', async (
   g.clock += 21 * 60000;
   assert.equal((await start(asha)).status, 200);
   assert.notEqual(g.saved.UPLOADS, old);
-});
-
-test('a file deleted in Drive is reported plainly', async () => {
-  const { path, id } = await upload(asha);
-  g.files.delete(id);
-  const r = await call(asha, { open: path });
-  assert.deepEqual([r.status, r.body.error], [404, 'This file is no longer in Drive']);
 });
 
 test('when Google is not set up or down, people are told to paste a link, nothing is counted, and it recovers', async (t) => {

@@ -54,7 +54,7 @@ test('profile is required before submitting, and Kaggle names are unique', async
 });
 
 test('submissions are checked', async () => {
-  await assert.rejects(send(asha, 3, 'javascript:alert(1)'), /https/);
+  await assert.rejects(send(asha, 3, 'javascript:alert(1)'), /Only Google Drive and GitHub/);
   await assert.rejects(send(asha, 3, ''), /link or a file/);
   await assert.rejects(send(asha, 4), /on Kaggle/);
   await assert.rejects(rpc(db, asha, 'submit_task', { p_task: 1, p_file_path: `${ravi}/1/a.pdf`, p_file_name: 'a.pdf' }), /did not upload/);

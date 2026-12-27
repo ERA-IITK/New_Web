@@ -34,6 +34,12 @@ export default function demo() {
             return send(200, path);
           }
           const args = JSON.parse(body);
+          if (url.pathname === '/check') { // like the real check, but nothing is visited: links with "private" in them count as locked
+            const { checkLink } = await import('../../supabase/functions/files/link.js');
+            const { problem } = await checkLink(args.link, async () => new Response(null, { status: /private/.test(args.link) ? 404 : 200 }));
+            if (problem) throw new Error(problem);
+            return send(200, await rpc(db, null, 'link_checked', { p_user: args.uid, p_link: args.link }, 'service_role'));
+          }
           if (url.pathname === '/login') return send(200, await login(db, args.email));
           if (url.pathname === '/password') { await choosePassword(db, args.uid); return send(200); }
           if (url.pathname === '/sync') return send(200, await demoSync(db, args.task_id));

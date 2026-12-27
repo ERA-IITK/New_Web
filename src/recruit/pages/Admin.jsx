@@ -105,8 +105,8 @@ function Reviewer({ sub, task, person, onDone }) {
   const valid = score !== '' && Number(score) >= 0 && Number(score) <= task.max_points;
   const Work = ({ s }) => (
     <>
-      {s.link && <p><a href={s.link} target="_blank" rel="noreferrer">{s.link}</a></p>}
-      {s.file_path && <FileButton path={s.file_path} name={s.file_name} drive />}
+      {s.link && <p><a href={s.link} target="_blank" rel="noreferrer">{s.link}</a>{s.link_checked === false && <small className="hint"> Not checked: Drive or GitHub did not answer when this was submitted.</small>}</p>}
+      {s.file_path && <FileButton path={s.file_path} name={s.file_name} />}
       {s.note && <p className="quote">{s.note}</p>}
     </>
   );

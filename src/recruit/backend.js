@@ -51,7 +51,7 @@ async function supabaseBackend() {
     if (!error) return data;
     const said = await error.context?.json?.().catch(() => null); // the function's own words
     const reason = plain(String(error.context?.message ?? '')); // or why it was never reached
-    throw new Error(said?.error ?? (/internet/.test(reason) ? reason : 'Files cannot be reached right now. Try again in a minute, or paste a link instead.'));
+    throw Object.assign(new Error(said?.error ?? (/internet/.test(reason) ? reason : 'Files cannot be reached right now. Try again in a minute, or paste a link instead.')), { status: error.context?.status });
   };
   return {
     signedIn: async () => {
@@ -79,9 +79,11 @@ async function supabaseBackend() {
       await files({ finish: { path, id: (await sent.json()).id } });
       return path;
     },
+    /** Fails if we cannot open a Drive or GitHub link. If nobody could tell, it passes, and reviewers see that it was not checked. */
+    checkLink: (link) => files({ check: link }).catch((e) => { if (e.status === 400) throw e; }),
     /** An address in this browser that shows the file. */
-    fileUrl: async (path) => URL.createObjectURL(new Blob([await files({ open: path })], { type: TYPES[extension(path)] })),
-    /** The same file on Google's own site. Nothing goes through Supabase, but it needs an account that may see the folder. */
+    // fileUrl: async (path) => URL.createObjectURL(new Blob([await files({ open: path })], { type: TYPES[extension(path)] })),
+    /** A handed-in file on Google's own site, so nothing goes through Supabase. Only its owner and admins are told the address. */
     driveUrl: async (path) => {
       const id = check(await sb.rpc('upload_drive_id', { p_path: path }));
       if (!id) throw new Error('This file is not in Drive.');
@@ -119,7 +121,8 @@ async function demoBackend() {
     signOut: async () => localStorage.removeItem('era-demo-uid'),
     rpc: (name, args = {}) => post('rpc', JSON.stringify({ uid: uid(), name, args })),
     upload: (task, file) => post('upload', file, { 'x-task': task, 'x-ext': extension(file.name), 'content-type': TYPES[extension(file.name)], 'x-uid': uid() }),
-    fileUrl: async (path) => `/__demo/file?path=${encodeURIComponent(path)}`,
+    checkLink: (link) => post('check', JSON.stringify({ uid: uid(), link })),
+    // fileUrl: async (path) => `/__demo/file?path=${encodeURIComponent(path)}`,
     driveUrl: async (path) => `/__demo/file?path=${encodeURIComponent(path)}`, // the demo has no Drive
     onNews: (heard) => {
       const listen = () => heard();
@@ -140,8 +143,7 @@ export const rpc = async (name, args) => (await backend()).rpc(name, args);
 // Supabase's free plan sends 5 GB a month, so nothing this page already has is sent again.
 let kept = new Map(); // portal_home and admin_data, with the server's fingerprint of each part
 let turns = new Map(); // the last request for each of the two
-let opened = new Map(); // files, by path. A path never gets a different file
-export const forget = () => { kept = new Map(); turns = new Map(); opened = new Map(); };
+export const forget = () => { kept = new Map(); turns = new Map(); };
 
 const loadChanges = async (name) => {
   const mine = kept;
@@ -160,14 +162,16 @@ export const fresh = (name) => {
   return turn;
 };
 
-/** An address in this browser that shows a submitted file. Downloaded once per visit. */
-export const fileUrl = (path) => {
-  const mine = opened;
-  if (!mine.has(path)) {
-    mine.set(path, backend().then((b) => b.fileUrl(path)).catch((e) => {
-      mine.delete(path); // so that the next click tries again
-      throw e;
-    }));
-  }
-  return mine.get(path);
-};
+// BACKUP: files opened through Supabase, downloaded once per visit. `opened` was emptied in forget().
+// let opened = new Map();
+// /** An address in this browser that shows a submitted file. Downloaded once per visit. */
+// export const fileUrl = (path) => {
+//   const mine = opened;
+//   if (!mine.has(path)) {
+//     mine.set(path, backend().then((b) => b.fileUrl(path)).catch((e) => {
+//       mine.delete(path); // so that the next click tries again
+//       throw e;
+//     }));
+//   }
+//   return mine.get(path);
+// };

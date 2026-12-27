@@ -42,7 +42,9 @@ export async function seedDemo() {
     await rpc(db, id, 'save_profile', { p_full_name: name, p_roll_no: String(260101 + i * 37), p_kaggle_username: i < 6 ? `${user}_k` : '' });
     if (i < 6) enter(`${user}_k`, i % 2 ? name : `${user} robotics`, (0.9341 - i * 0.0317).toFixed(5));
     for (const t of [3, 1, 2].slice(0, i === 7 ? 0 : 1 + (i % 3))) {
-      await rpc(db, id, 'submit_task', { p_task: t, p_link: `https://github.com/example/${user}-task-${t}`, p_note: 'The README has the steps to run it and the plots.' });
+      const link = `https://github.com/example/${user}-task-${t}`;
+      if (i !== 2) await rpc(db, null, 'link_checked', { p_user: id, p_link: link }, 'service_role'); // one stays unchecked, to see how that looks
+      await rpc(db, id, 'submit_task', { p_task: t, p_link: link, p_note: 'The README has the steps to run it and the plots.' });
     }
   }
   const { submissions } = await rpc(db, head, 'admin_data');

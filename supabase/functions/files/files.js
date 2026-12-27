@@ -1,8 +1,10 @@
 // All are POST, from someone signed in. The file itself goes from the browser straight to Google.
 //   { start: { task, name, size } }  may I? Answers { path, url }: send the file to that url with PUT
-//   { finish: { path, id } }         checks in Drive that it arrived and is what its name says. Only then can it be submitted
-//   { open: path }                   the file itself: your own, or any if you are an admin
+//   { finish: { path, id } }         checks in Drive that it arrived and is what its name says. Only then can it be submitted,
+//                                    and only then does its link open for people without access to the folder
+//   { check: link }                  can we open this Drive or GitHub link? Refuses if not. Answers { checked: false } if they do not say
 import { problemWith } from './check.js';
+import { checkLink } from './link.js';
 
 const TYPES = { pdf: 'application/pdf', zip: 'application/zip', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg' };
 const MAX = 10 * 1024 * 1024;
@@ -15,7 +17,7 @@ const cors = {
 const json = (body, status = 200) => Response.json(body, { status, headers: cors });
 const refuse = (message, status = 400) => Object.assign(new Error(message), { status });
 
-export async function files(req, { drive, server, signIn }) {
+export async function files(req, { drive, server, signIn, fetch = globalThis.fetch }) {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
   if (req.method !== 'POST') return json({ error: 'Use POST' }, 405);
   try {
@@ -28,7 +30,7 @@ export async function files(req, { drive, server, signIn }) {
       return data;
     };
 
-    const { start, finish, open } = (await req.json().catch(() => null)) ?? {};
+    const { start, finish, check } = (await req.json().catch(() => null)) ?? {};
     if (start) {
       const name = String(start.name ?? ''), ext = name.split('.').pop().toLowerCase();
       if (!Object.hasOwn(TYPES, ext)) throw refuse('Files must be PDF, ZIP, PNG or JPG');
@@ -52,14 +54,23 @@ export async function files(req, { drive, server, signIn }) {
         throw refuse(problem);
       }
       await ask(server, 'upload_finish', { p_user: id, p_path: path, p_drive_id: at });
+      // The file is safe by now, so a problem here must not stop anyone from submitting. Reviewers have the folder.
+      await drive.share(at).catch((e) => console.error(`The link of ${at} stays closed. ${e.message}`));
       return json({ path });
     }
-    if (typeof open === 'string') {
-      const at = await ask(person, 'upload_drive_id', { p_path: open });
-      const body = at && await drive.read(at);
-      if (!body) throw refuse('This file is no longer in Drive', 404);
-      return new Response(body, { headers: { ...cors, 'content-type': 'application/octet-stream', 'x-content-type-options': 'nosniff', 'cache-control': 'private, no-store' } });
+    if (typeof check === 'string') {
+      const { checked, problem } = await checkLink(check, fetch);
+      if (problem) throw refuse(problem);
+      if (checked) await ask(server, 'link_checked', { p_user: id, p_link: check });
+      return json({ checked });
     }
+    // BACKUP: { open: path } sent the file itself, your own or any if you are an admin. It used up Supabase's 5 GB a month.
+    // if (typeof open === 'string') {
+    //   const at = await ask(person, 'upload_drive_id', { p_path: open });
+    //   const body = at && await drive.read(at);
+    //   if (!body) throw refuse('This file is no longer in Drive', 404);
+    //   return new Response(body, { headers: { ...cors, 'content-type': 'application/octet-stream', 'x-content-type-options': 'nosniff', 'cache-control': 'private, no-store' } });
+    // }
     throw refuse('Nothing to do');
   } catch (e) {
     if (e.status) return json({ error: e.message }, e.status);
@@ -121,6 +132,13 @@ export function connectDrive({ address, password, fetch = globalThis.fetch, now 
     },
     look: async (id) => (await google(`${FILES}/${id}?fields=size,trashed,appProperties`))?.json(),
     read: async (id, first) => (await google(`${FILES}/${id}?alt=media`, () => ({ headers: first ? { range: `bytes=0-${first - 1}` } : {} })))?.body,
+    /** Whoever has the link can look at this one file, without a Google account. The folder and the other files stay closed. */
+    share: async (id) => {
+      const res = await google(`${FILES}/${id}/permissions?fields=id`, () => ({
+        method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"type":"anyone","role":"reader","allowFileDiscovery":false}',
+      }));
+      if (!res) throw new Error('Google does not find the file');
+    },
     trash: (id) => google(`${FILES}/${id}`, () => ({ method: 'PATCH', headers: { 'content-type': 'application/json' }, body: '{"trashed":true}' })),
   };
 }

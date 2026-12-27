@@ -4,6 +4,7 @@ import { cache, isPast, kaggleUrl, kaggleUser, statusOf, useAction, usePortal, w
 import { Button, Field, FileButton, Problem, Prose, Scene } from '../ui';
 import Film from '../Film';
 import { prepare } from '../clean';
+import { readLink } from '../../../supabase/functions/files/link.js';
 
 const MB = 1024 * 1024;
 
@@ -44,6 +45,12 @@ function Submit({ task }) {
   const edit = (k) => (e) => { const d = { ...draft, [k]: e.target.value }; setDraft(d); cache.set(draftKey, d); };
 
   const send = useAction(async () => {
+    const link = draft.link.trim();
+    if (link) {
+      const { problem } = readLink(link);
+      if (problem) throw new Error(problem);
+      await (await backend()).checkLink(link);
+    }
     let path = null;
     if (file) {
       if (!file.size) throw new Error('That file is empty.');
@@ -55,7 +62,7 @@ function Submit({ task }) {
       // await (await backend()).upload(path, new File([file], file.name, { type: TYPES[ext] }));
       path = await (await backend()).upload(task.id, ready);
     }
-    await rpc('submit_task', { p_task: task.id, p_link: draft.link, p_note: draft.note, p_file_path: path, p_file_name: file?.name ?? null });
+    await rpc('submit_task', { p_task: task.id, p_link: link, p_note: draft.note, p_file_path: path, p_file_name: file?.name ?? null });
     cache.set(draftKey, null);
     setDraft({ link: '', note: '' });
     setFile(null);
@@ -65,7 +72,8 @@ function Submit({ task }) {
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); send.run(); }}>
-      <Field label="Link" hint="GitHub, Drive, Onshape or anything we can open. Check that it is shared.">
+      {/* BACKUP hint: GitHub, Drive, Onshape or anything we can open. Check that it is shared. */}
+      <Field label="Link" hint="Google Drive or GitHub only. In Drive, share it with Anyone with the link. On GitHub, make the repository public. Do not change, lock or delete it until the results are out.">
         <input type="url" value={draft.link} onChange={edit('link')} placeholder="https://" />
       </Field>
       <Field label="File" hint="PDF, ZIP, PNG or JPG, up to 10 MB. Place and camera details are removed from pictures, and system files from ZIPs.">

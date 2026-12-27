@@ -110,21 +110,26 @@ Submitted files stay in Drive and open again by themselves, as long as that proj
 
 ## Submitted files
 
-Files recruits hand in go from their browser straight to the Drive folder *ERA recruit submissions* in eraiitk@gmail.com, named `username - domain - file name`. Supabase only remembers which file belongs to whom. Open them from Admin > Review. **Open in Drive** needs an account that may see the folder: eraiitk@gmail.com, or one you shared it with as *Viewer*. **Open here** needs no Google account, but the file then passes through Supabase, whose free plan sends 5 GB a month.
+Files recruits hand in go from their browser straight to the Drive folder *ERA recruit submissions* in eraiitk@gmail.com, named `username - domain - file name`. Supabase only remembers which file belongs to whom. Open them from Admin > Review. Recruits open their own from the task's page. Both open in Drive, so files do not use up the 5 GB a month Supabase sends for free.
+
+- **One file:** once a file has passed the checks, anyone who has its link can view it, without a Google account (many IITK addresses have none). The portal shows the link only to the person who handed it in and to admins, but whoever they pass it to can open it too.
+- **The folder** stays closed to recruits. Share it with each reviewer's Google account as *Viewer*, and leave general access on *Restricted*. Never set the folder itself to *Anyone with the link*: that would show everyone's work.
 
 - **This is the only copy.** Do not delete or edit anything in that folder during recruitment. Moving or renaming the folder is fine.
 - The space is whatever that Google account has left.
 - Before sending, the browser removes place, camera and date details from JPG and PNG files (the picture stays the same) and system files such as `__MACOSX` and `node_modules` from ZIPs (`src/recruit/clean.js`). Author details inside PDFs stay.
 - The server looks inside every file and refuses one that is not what its name says, and ZIPs that are damaged, have a password, contain Windows programs or unpack to over 1 GB (`supabase/functions/files/check.js`). This is not a virus scan: open files from people you do not know with care.
+- **Links** may only lead to Google Drive, Google Docs or GitHub, for example for files over 10 MB. The server opens each link like a stranger would and refuses one that is locked, private or wrong, with the steps to fix it. If Google or GitHub gives no clear answer, the link is accepted and Review says *Not checked*.
+- A link stays under the recruit's control: they are told not to change, lock or delete it until the results are out, but the portal cannot stop them. Drive shows when a file was last modified, and GitHub lists every commit. Save a copy of anything that decides a result.
 - If uploads stop working, recruits are told to paste a link instead. The reason is in Supabase > Edge Functions > files > Logs.
 
 **Set it up once,** after the backup above:
 
-1. Run `supabase/migrations/20261226100000_drive_uploads.sql`, then `npx supabase functions deploy files`.
+1. Run `supabase/migrations/20261226100000_drive_uploads.sql` and `20261227220000_links.sql`, then `npx supabase functions deploy files`.
 2. At script.google.com open the ERA backup project and paste in `tools/backup/Code.gs` and `tools/backup/appsscript.json` again.
 3. Deploy > New deployment > type *Web app*. Execute as *Me*, access *Anyone*. Without the password it gives nothing away. Copy the web app address.
 4. In Supabase open Edge Functions > Secrets and add the address as `DRIVE_URL`.
-5. Hand in a small file and open it again.
+5. Hand in a small file and open it in a private window. If Drive asks for access, the reason is in Supabase > Edge Functions > files > Logs.
 
 After changing `doPost` or `uploadFolder` in the script: Deploy > Manage deployments > edit > *New version*. The address stays the same.
 
