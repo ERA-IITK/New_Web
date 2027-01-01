@@ -17,7 +17,7 @@
   },
   "dependencies": {
     "@supabase/supabase-js": "2.121.0",
-    "lenis": "1.3.31",
+    "lenis": "1.3.32",
     "motion": "15.0.3",
     "react": "19.3.1",
     "react-dom": "19.3.1",
@@ -28,13 +28,13 @@
     "@electric-sql/pglite": "0.6.4",
     "@eslint/js": "10.0.1",
     "@tailwindcss/vite": "4.3.5",
-    "@vitejs/plugin-react": "6.3.1",
+    "@vitejs/plugin-react": "6.4.0",
     "eslint": "10.17.0",
     "eslint-plugin-react-hooks": "7.1.1",
     "fflate": "0.8.4",
-    "globals": "17.15.0",
+    "globals": "17.15.1",
     "tailwindcss": "4.3.5",
-    "vite": "8.4.4"
+    "vite": "8.4.6"
   },
   "//old packages (only the backup of the old site needs these, they are not installed)": {
     "@emailjs/browser": "^3.11.0",
